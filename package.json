@@ -1,0 +1,19 @@
+{
+  "name": "automation-project",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Starter automation platform for developers: webhooks, schedules and HTTP steps.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "test": "node tests/full.test.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "node-cron": "^3.0.3"
+  }
+}

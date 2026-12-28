@@ -1,0 +1,707 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="dark" />
+  <title>automation-project</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230E1223'/%3E%3Cpath d='M11 9l-5 7 5 7M21 9l5 7-5 7M18 7l-4 18' fill='none' stroke='%2316A34A' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <style>
+    /* Fonts are served from this app (public/fonts) so it works offline. */
+    @font-face { font-family: 'Fira Sans'; font-style: normal; font-weight: 400; font-display: swap; src: url(fonts/fira-sans-400-latin.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+    @font-face { font-family: 'Fira Sans'; font-style: normal; font-weight: 400; font-display: swap; src: url(fonts/fira-sans-400-latin-ext.woff2) format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+    @font-face { font-family: 'Fira Sans'; font-style: normal; font-weight: 500; font-display: swap; src: url(fonts/fira-sans-500-latin.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+    @font-face { font-family: 'Fira Sans'; font-style: normal; font-weight: 500; font-display: swap; src: url(fonts/fira-sans-500-latin-ext.woff2) format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+    @font-face { font-family: 'Fira Sans'; font-style: normal; font-weight: 600; font-display: swap; src: url(fonts/fira-sans-600-latin.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+    @font-face { font-family: 'Fira Sans'; font-style: normal; font-weight: 600; font-display: swap; src: url(fonts/fira-sans-600-latin-ext.woff2) format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+    @font-face { font-family: 'Fira Code'; font-style: normal; font-weight: 400 700; font-display: swap; src: url(fonts/fira-code-latin.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+    @font-face { font-family: 'Fira Code'; font-style: normal; font-weight: 400 700; font-display: swap; src: url(fonts/fira-code-latin-ext.woff2) format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+
+    /* Design system: Dark Mode (OLED) — automation-project
+       slate night palette, running green, failed red, queued amber */
+    :root {
+      --color-primary: #0F172A;
+      --color-on-primary: #FFFFFF;
+      --color-secondary: #1E293B;
+      --color-on-secondary: #FFFFFF;
+      --color-accent: #16A34A;
+      --color-accent-hover: #15803D;
+      --color-on-accent: #0F172A;
+      --color-background: #020617;
+      --color-foreground: #F8FAFC;
+      --color-card: #0E1223;
+      --color-card-foreground: #F8FAFC;
+      --color-muted: #1A1E2F;
+      --color-muted-foreground: #94A3B8;
+      --color-border: #334155;
+      --color-border-soft: #1E293B;
+      --color-destructive: #DC2626;
+      --color-on-destructive: #FFFFFF;
+      --color-warning: #F59E0B;
+      --color-ring: #FFFFFF;
+      --font-body: 'Fira Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+      --font-mono: 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --radius: 14px;
+      --radius-sm: 8px;
+      --transition: 180ms ease;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-padding-top: 76px; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(900px 320px at 50% -140px, rgba(22, 163, 74, 0.10), transparent 70%),
+        var(--color-background);
+      color: var(--color-foreground);
+      font: 400 14px/1.55 var(--font-body);
+      -webkit-font-smoothing: antialiased;
+    }
+    ::selection { background: rgba(22, 163, 74, 0.35); color: #FFFFFF; }
+
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+    /* ---------- top bar ---------- */
+    .topbar {
+      position: sticky; top: 0; z-index: 10;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+      padding: 12px 24px;
+      background: rgba(2, 6, 23, 0.86);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--color-border-soft);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .brand-mark {
+      display: inline-grid; place-items: center; flex: none;
+      width: 32px; height: 32px; border-radius: 9px;
+      color: var(--color-accent);
+      background: rgba(22, 163, 74, 0.12);
+      border: 1px solid #1F4A35;
+      box-shadow: 0 0 18px rgba(22, 163, 74, 0.16);
+    }
+    .brand-name {
+      margin: 0; font: 600 16px/1.2 var(--font-mono); letter-spacing: 0.01em;
+      overflow-wrap: anywhere;
+    }
+    .brand-name .brand-dim { color: var(--color-muted-foreground); }
+    .topbar-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .env-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      font: 500 11px/1 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase;
+      color: var(--color-muted-foreground);
+      border: 1px solid var(--color-border-soft); border-radius: 999px; padding: 5px 10px;
+      background: rgba(14, 18, 35, 0.7);
+    }
+    .env-pill .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--color-accent); box-shadow: 0 0 8px rgba(22, 163, 74, 0.85); }
+
+    /* ---------- layout ---------- */
+    main { max-width: 1000px; margin: 0 auto; padding: 28px 24px 48px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
+    main > * { min-width: 0; }
+    .page-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px 16px; flex-wrap: wrap; min-width: 0; }
+    .page-title { margin: 0; font: 600 13px/1.3 var(--font-mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--color-muted-foreground); }
+    .page-title::before { content: '// '; color: #1F4A35; }
+    .page-count { font: 400 12px/1.4 var(--font-mono); color: var(--color-muted-foreground); }
+    .stack { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+
+    /* ---------- buttons ---------- */
+    button {
+      font: 500 13.5px/1.2 var(--font-body);
+      cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 9px 13px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--color-border);
+      background: var(--color-secondary);
+      color: var(--color-on-secondary);
+      white-space: nowrap;
+      transition: background var(--transition), border-color var(--transition), color var(--transition), box-shadow var(--transition), transform var(--transition);
+    }
+    button:hover { background: #26344A; border-color: #64748B; }
+    button:active { transform: translateY(1px); }
+    button:focus-visible { outline: 2px solid var(--color-ring); outline-offset: 2px; }
+    button:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
+    button svg { flex: none; }
+    button.primary {
+      background: var(--color-accent); border-color: var(--color-accent); color: var(--color-on-accent); font-weight: 600;
+    }
+    button.primary:hover {
+      background: var(--color-accent-hover); border-color: var(--color-accent-hover);
+      box-shadow: 0 0 0 1px rgba(22, 163, 74, 0.35), 0 0 18px rgba(22, 163, 74, 0.22);
+    }
+    button.ghost { background: transparent; border-color: transparent; color: var(--color-muted-foreground); }
+    button.ghost:hover { background: rgba(30, 41, 59, 0.65); border-color: var(--color-border); color: var(--color-foreground); }
+    button.danger { background: transparent; border-color: var(--color-border); color: var(--color-muted-foreground); }
+    button.danger:hover { background: rgba(220, 38, 38, 0.12); border-color: var(--color-destructive); color: #FCA5A5; }
+    button.small { padding: 6px 10px; font-size: 12.5px; }
+
+    /* ---------- form controls ---------- */
+    input, select, textarea {
+      font: 400 13.5px/1.45 var(--font-body);
+      width: 100%;
+      background: #060B19;
+      color: var(--color-foreground);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-sm);
+      padding: 9px 11px;
+      transition: border-color var(--transition), box-shadow var(--transition);
+    }
+    input::placeholder, textarea::placeholder { color: #64748B; }
+    input:hover, select:hover, textarea:hover { border-color: #475569; }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--color-accent); box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.20); }
+    input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid var(--color-ring); outline-offset: 1px; }
+    textarea { resize: vertical; min-height: 64px; font-family: var(--font-mono); font-size: 12.5px; }
+    select { cursor: pointer; }
+    label { display: block; font: 500 12px/1.4 var(--font-body); color: var(--color-muted-foreground); margin-bottom: 5px; }
+    code, .mono { font-family: var(--font-mono); font-size: 0.92em; }
+    .hint code { color: #CBD5E1; background: var(--color-muted); border: 1px solid var(--color-border-soft); border-radius: 5px; padding: 1px 5px; }
+
+    .row { display: grid; gap: 12px; grid-template-columns: 1fr 1fr; }
+    .muted { color: var(--color-muted-foreground); }
+    .small { font-size: 12px; }
+    .flex { display: flex; align-items: center; gap: 8px; }
+    .grow { flex: 1; min-width: 0; }
+
+    /* ---------- workflow cards ---------- */
+    .card {
+      position: relative;
+      background: var(--color-card);
+      border: 1px solid var(--color-border-soft);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: inset 0 1px 0 rgba(248, 250, 252, 0.04), 0 14px 32px rgba(0, 0, 0, 0.32);
+      transition: border-color var(--transition);
+      overflow-wrap: anywhere;
+      min-width: 0;
+    }
+    .card:hover { border-color: #2B3A52; }
+    .card.has-ok::before, .card.has-fail::before, .card.has-warn::before {
+      content: ''; position: absolute; left: 0; top: 14px; bottom: 14px; width: 3px; border-radius: 0 3px 3px 0;
+    }
+    .card.has-ok::before { background: var(--color-accent); box-shadow: 0 0 12px rgba(22, 163, 74, 0.65); }
+    .card.has-fail::before { background: var(--color-destructive); box-shadow: 0 0 12px rgba(220, 38, 38, 0.6); }
+    .card.has-warn::before { background: var(--color-warning); box-shadow: 0 0 12px rgba(245, 158, 11, 0.55); }
+
+    .wf-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+    .wf-title { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; font: 600 15px/1.35 var(--font-mono); color: var(--color-card-foreground); }
+    .wf-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .wf-sub { margin-top: 6px; color: var(--color-muted-foreground); font-size: 12px; }
+
+    .badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 2px 8px; border-radius: 999px;
+      font: 500 11px/1.5 var(--font-mono); letter-spacing: 0.01em;
+      color: var(--color-muted-foreground);
+      border: 1px solid var(--color-border);
+      background: var(--color-muted);
+      white-space: nowrap;
+    }
+    .badge.ok { color: #4ADE80; border-color: #14532D; background: rgba(22, 163, 74, 0.12); text-shadow: 0 0 10px rgba(74, 222, 128, 0.30); }
+    .badge.fail { color: #F87171; border-color: #7F1D1D; background: rgba(220, 38, 38, 0.12); text-shadow: 0 0 10px rgba(248, 113, 113, 0.25); }
+    .badge.warn { color: #FBBF24; border-color: #78350F; background: rgba(245, 158, 11, 0.12); text-shadow: 0 0 10px rgba(251, 191, 36, 0.25); }
+    .badge.accent { color: var(--color-foreground); border-color: var(--color-border); background: var(--color-secondary); }
+    .badge.accent::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--color-accent); box-shadow: 0 0 8px rgba(22, 163, 74, 0.85); }
+    .badge:not(.ok):not(.fail):not(.warn):not(.accent) { border-style: dashed; color: var(--color-muted-foreground); background: transparent; }
+
+    .steps { display: grid; margin-top: 12px; border-top: 1px solid rgba(51, 65, 85, 0.45); }
+    .step-row {
+      display: flex; align-items: center; gap: 10px;
+      padding: 7px 0; min-width: 0;
+      border-bottom: 1px solid rgba(51, 65, 85, 0.25);
+      font: 400 12.5px/1.45 var(--font-mono); color: var(--color-muted-foreground);
+    }
+    .step-row:last-child { border-bottom: none; padding-bottom: 2px; }
+    .step-num { flex: none; width: 16px; color: #64748B; font-size: 11px; text-align: right; }
+    .step-text { min-width: 0; overflow-wrap: anywhere; }
+    .tag {
+      flex: none; padding: 1px 6px; border-radius: 5px;
+      font: 600 10px/1.6 var(--font-mono); letter-spacing: 0.06em; text-transform: uppercase;
+      border: 1px solid var(--color-border); background: var(--color-muted); color: #CBD5E1;
+    }
+    .tag-get { color: #4ADE80; border-color: #14532D; background: rgba(22, 163, 74, 0.10); }
+    .tag-post, .tag-put, .tag-patch { color: #93C5FD; border-color: #1E3A8A; background: rgba(59, 130, 246, 0.10); }
+    .tag-delete { color: #F87171; border-color: #7F1D1D; background: rgba(220, 38, 38, 0.10); }
+    .tag-log { color: #FBBF24; border-color: #78350F; background: rgba(245, 158, 11, 0.10); }
+
+    .hook {
+      display: flex; align-items: center; gap: 8px; min-width: 0;
+      margin-top: 12px; padding: 5px 5px 5px 11px;
+      background: var(--color-background);
+      border: 1px solid var(--color-border-soft);
+      border-radius: 10px;
+    }
+    .hook-label { flex: none; font: 600 10px/1.6 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-accent); }
+    .hook code {
+      flex: 1; min-width: 0;
+      background: none; border: none; padding: 4px 0;
+      font: 400 12px/1.5 var(--font-mono); color: #CBD5E1;
+      white-space: nowrap; overflow-x: auto; overflow-wrap: normal; scrollbar-width: thin;
+    }
+    .card > .muted.small { margin-top: 10px; font-size: 12px; }
+
+    details { margin-top: 10px; }
+    summary {
+      display: inline-flex; align-items: center; gap: 6px;
+      cursor: pointer; list-style: none; user-select: none;
+      padding: 5px 2px; border-radius: 6px;
+      color: var(--color-muted-foreground); font-size: 12px;
+      transition: color var(--transition);
+    }
+    summary::-webkit-details-marker { display: none; }
+    summary:hover { color: var(--color-foreground); }
+    summary:focus-visible { outline: 2px solid var(--color-ring); outline-offset: 2px; }
+    summary svg { transition: transform var(--transition); }
+    details[open] summary svg { transform: rotate(90deg); }
+    details[open] summary { color: var(--color-foreground); }
+
+    .run {
+      margin-top: 8px; padding: 10px 12px;
+      background: rgba(10, 15, 31, 0.85);
+      border: 1px solid var(--color-border-soft);
+      border-radius: 10px;
+    }
+    .run-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .run-meta { color: var(--color-muted-foreground); font-size: 12px; }
+    .run-step { margin-top: 8px; padding-top: 8px; border-top: 1px dashed rgba(51, 65, 85, 0.55); font-size: 12px; display: grid; gap: 4px; }
+    .run-step-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .run-step pre {
+      margin: 0; padding: 6px 8px; max-height: 140px; overflow: auto;
+      background: rgba(2, 6, 23, 0.65); border: 1px solid rgba(51, 65, 85, 0.4); border-radius: 6px;
+      font: 400 11.5px/1.5 var(--font-mono); color: var(--color-muted-foreground);
+      white-space: pre-wrap; word-break: break-word;
+    }
+
+    /* ---------- empty state ---------- */
+    .empty { text-align: center; padding: 48px 20px; display: grid; justify-items: center; gap: 10px; }
+    .empty-icon {
+      display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: 12px;
+      color: var(--color-accent); background: rgba(22, 163, 74, 0.10); border: 1px solid #1F4A35;
+      box-shadow: 0 0 24px rgba(22, 163, 74, 0.14);
+    }
+    .empty-title { font: 600 15px/1.4 var(--font-mono); color: var(--color-foreground); }
+    .empty-text { color: var(--color-muted-foreground); max-width: 42ch; }
+    .empty-hint { font-size: 12px; color: #64748B; margin-top: 2px; }
+
+    /* ---------- editor dialog ---------- */
+    dialog {
+      width: min(700px, calc(100vw - 32px));
+      max-height: calc(100vh - 40px);
+      overflow: auto;
+      padding: 0;
+      background: var(--color-card);
+      color: var(--color-foreground);
+      border: 1px solid var(--color-border);
+      border-radius: 16px;
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.65);
+    }
+    dialog::backdrop { background: rgba(2, 6, 23, 0.74); backdrop-filter: blur(3px); }
+    dialog h2 {
+      margin: 0; padding: 16px 22px;
+      font: 600 15px/1.3 var(--font-mono);
+      border-bottom: 1px solid var(--color-border-soft);
+      position: sticky; top: 0; background: var(--color-card); z-index: 1;
+    }
+    dialog h2::before { content: '> '; color: var(--color-accent); }
+    #wfForm { padding: 18px 22px 20px; display: grid; gap: 14px; }
+    .dialog-foot { display: flex; justify-content: flex-end; gap: 8px; margin-top: 4px; padding-top: 14px; border-top: 1px solid var(--color-border-soft); flex-wrap: wrap; }
+
+    .steps-edit { display: grid; gap: 10px; margin-top: 6px; }
+    .step {
+      background: var(--color-muted);
+      border: 1px solid var(--color-border-soft);
+      border-radius: 10px; padding: 12px;
+      display: grid; gap: 8px;
+      transition: border-color var(--transition);
+    }
+    .step:hover { border-color: var(--color-border); }
+    .step-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .step-head strong { font: 600 12px/1.4 var(--font-mono); color: #E2E8F0; }
+    .error {
+      color: #FCA5A5; font-size: 12.5px;
+      background: rgba(220, 38, 38, 0.10);
+      border: 1px solid rgba(220, 38, 38, 0.40);
+      border-radius: var(--radius-sm); padding: 8px 10px;
+    }
+    .error:empty { display: none; }
+    .hint { color: var(--color-muted-foreground); font-size: 12px; }
+    .section-label { font: 500 12px/1.4 var(--font-body); color: var(--color-muted-foreground); }
+
+    @media (max-width: 640px) {
+      .topbar { padding: 10px 16px; }
+      .brand-name { font-size: 14px; }
+      main { padding: 18px 16px 36px; }
+      .row { grid-template-columns: 1fr; }
+      .card { padding: 14px; }
+      .wf-actions { width: 100%; }
+      .hook { flex-wrap: wrap; }
+      .hook code { white-space: normal; overflow-wrap: anywhere; flex-basis: 100%; order: 3; padding: 0 4px 4px; }
+      .hook-label { padding-left: 4px; }
+      .hook button { margin-left: auto; }
+      dialog h2 { padding: 14px 16px; }
+      #wfForm { padding: 14px 16px 16px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 7l-5 5 5 5"/><path d="M16 7l5 5-5 5"/><path d="M13.5 5l-3 14"/></svg>
+      </span>
+      <h1 class="brand-name">automation-project</h1>
+    </div>
+    <div class="topbar-actions">
+      <span class="env-pill" title="Runs on this machine"><span class="dot" aria-hidden="true"></span>local</span>
+      <button class="primary" id="newBtn">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        New workflow
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <div class="page-head">
+      <h2 class="page-title">Workflows</h2>
+      <div class="page-count" id="count" aria-live="off"></div>
+    </div>
+    <div id="list" class="stack"></div>
+  </main>
+
+  <div id="live" class="sr-only" role="status" aria-atomic="true"></div>
+
+  <dialog id="editor" aria-labelledby="editorTitle">
+    <h2 id="editorTitle">New workflow</h2>
+    <form id="wfForm" class="stack" method="dialog">
+      <div>
+        <label for="f-name">Name</label>
+        <input id="f-name" required placeholder="e.g. Notify Slack on deploy" autocomplete="off" />
+      </div>
+      <div class="row">
+        <div>
+          <label for="f-trigger">Trigger</label>
+          <select id="f-trigger">
+            <option value="webhook">Webhook (HTTP POST)</option>
+            <option value="schedule">Schedule (cron)</option>
+            <option value="manual">Manual only</option>
+          </select>
+        </div>
+        <div id="cronWrap" hidden>
+          <label for="f-cron">Cron expression</label>
+          <input id="f-cron" placeholder="*/5 * * * *" class="mono" autocomplete="off" />
+          <div class="hint" style="margin-top:5px">minute hour day month weekday, e.g. <code>0 9 * * 1-5</code></div>
+        </div>
+      </div>
+      <div>
+        <span class="section-label">Steps (run in order)</span>
+        <div id="steps" class="steps-edit"></div>
+        <button type="button" class="ghost small" id="addStep" style="margin-top:10px">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+          Add step
+        </button>
+      </div>
+      <div class="hint">Use <code>{{payload}}</code> for trigger data and <code>{{prev}}</code> for the previous step output in URLs, headers and bodies.</div>
+      <div id="formError" class="error" role="alert"></div>
+      <div class="dialog-foot">
+        <button type="button" id="cancelBtn">Cancel</button>
+        <button type="submit" class="primary" id="saveBtn">Save workflow</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script>
+    const state = { workflows: [], editingId: null, runs: {}, openHistory: new Set() };
+    const $ = (s) => document.querySelector(s);
+    const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+    const ICON = {
+      play: '<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 5.5v13a1 1 0 0 0 1.5.86l11-6.5a1 1 0 0 0 0-1.72l-11-6.5A1 1 0 0 0 7 5.5z"/></svg>',
+      copy: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>',
+      check: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg>',
+      chevron: '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>',
+      empty: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 7l-5 5 5 5"/><path d="M16 7l5 5-5 5"/><path d="M13.5 5l-3 14"/></svg>',
+    };
+
+    function announce(msg) { $('#live').textContent = msg; }
+
+    async function api(path, opts = {}) {
+      const res = await fetch('/api' + path, { headers: { 'Content-Type': 'application/json' }, ...opts });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || 'Request failed');
+      return data;
+    }
+
+    const fmtTime = (iso) => iso ? new Date(iso).toLocaleString() : '';
+    const statusClass = (s) => s === 'success' ? 'ok' : s === 'failed' ? 'fail' : s === 'running' ? 'warn' : '';
+
+    function triggerLabel(wf) {
+      if (wf.triggerType === 'webhook') return 'webhook trigger';
+      if (wf.triggerType === 'schedule') return 'schedule · ' + wf.cron;
+      return 'manual trigger';
+    }
+
+    function stepRowHtml(s, i) {
+      const tag = s.type === 'log'
+        ? '<span class="tag tag-log">log</span>'
+        : `<span class="tag tag-${esc(String(s.method || '').toLowerCase())}">${esc(s.method)}</span>`;
+      const text = s.type === 'log' ? (s.message || '(empty)') : s.url;
+      return `<div class="step-row"><span class="step-num">${i + 1}</span>${tag}<span class="step-text">${esc(text)}</span></div>`;
+    }
+
+    function runHtml(run, showName) {
+      const cls = statusClass(run.status);
+      return `<div class="run">
+        <div class="run-head">
+          <span class="badge ${cls}">${esc(run.status)}</span>
+          ${showName ? `<strong>${esc(run.workflowName)}</strong>` : ''}
+          <span class="run-meta">${esc(run.source)} · ${esc(fmtTime(run.startedAt))}${run.finishedAt ? ' · ' + Math.round((new Date(run.finishedAt) - new Date(run.startedAt))) + ' ms' : ''}</span>
+        </div>
+        ${run.steps.map((s) => `<div class="run-step">
+          <div class="run-step-head">
+            <span class="badge ${statusClass(s.status)}">${esc(s.status)}</span>
+            <strong>${esc(s.name)}</strong> <span class="run-meta">${s.ms} ms</span>
+          </div>
+          ${s.output ? `<pre>${esc(s.output)}</pre>` : ''}
+        </div>`).join('')}
+      </div>`;
+    }
+
+    function renderList() {
+      const list = $('#list');
+      $('#count').textContent = state.workflows.length
+        ? `${state.workflows.length} workflow${state.workflows.length === 1 ? '' : 's'}`
+        : '';
+      if (state.workflows.length === 0) {
+        list.innerHTML = `<div class="card empty">
+          <span class="empty-icon" aria-hidden="true">${ICON.empty}</span>
+          <div class="empty-title">No workflows yet</div>
+          <div class="empty-text">Create one to run HTTP calls on a webhook, a schedule, or by hand.</div>
+          <div class="empty-hint">Start with <strong>New workflow</strong> above.</div>
+        </div>`;
+        return;
+      }
+      list.innerHTML = state.workflows.map((wf) => {
+        const runs = state.runs[wf.id] || [];
+        const last = runs[0];
+        const stateCls = last ? 'has-' + (statusClass(last.status) || 'warn') : '';
+        const hookId = 'hook-' + wf.id;
+        return `<div class="card ${stateCls}" data-id="${esc(wf.id)}">
+          <div class="wf-head">
+            <div>
+              <div class="wf-title">${esc(wf.name)} <span class="badge ${wf.enabled ? 'accent' : ''}">${wf.enabled ? 'enabled' : 'disabled'}</span></div>
+              <div class="wf-sub muted small">${esc(triggerLabel(wf))} · ${wf.steps.length} step${wf.steps.length === 1 ? '' : 's'}</div>
+            </div>
+            <div class="wf-actions">
+              <button class="primary" data-act="run">${ICON.play} Run</button>
+              <button data-act="toggle">${wf.enabled ? 'Disable' : 'Enable'}</button>
+              <button data-act="edit">Edit</button>
+              <button data-act="delete" class="danger">Delete</button>
+            </div>
+          </div>
+          <div class="steps">
+            ${wf.steps.map(stepRowHtml).join('')}
+          </div>
+          ${wf.hookUrl ? `<div class="hook">
+            <span class="hook-label" aria-hidden="true">POST</span>
+            <code id="${hookId}" title="${esc(wf.hookUrl)}">${esc(wf.hookUrl)}</code>
+            <button class="ghost small" data-act="copy" aria-label="Copy webhook link">${ICON.copy} Copy</button>
+          </div>` : ''}
+          <details data-history="${esc(wf.id)}" ${state.openHistory.has(wf.id) ? 'open' : ''} ${runs.length ? '' : 'hidden'}>
+            <summary>${ICON.chevron} Run history (${runs.length})</summary>
+            ${runs.slice(0, 10).map((r) => runHtml(r, false)).join('')}
+          </details>
+          ${last ? `<div class="muted small">Last run: <span class="badge ${statusClass(last.status)}">${esc(last.status)}</span> ${esc(fmtTime(last.startedAt))}</div>` : ''}
+        </div>`;
+      }).join('');
+    }
+
+    async function refresh() {
+      state.workflows = await api('/workflows');
+      await Promise.all(state.workflows.map(async (wf) => {
+        state.runs[wf.id] = await api('/runs?workflowId=' + encodeURIComponent(wf.id));
+      }));
+      renderList();
+    }
+
+    // "toggle" does not bubble, so listen in the capture phase to remember which histories are open.
+    $('#list').addEventListener('toggle', (e) => {
+      const d = e.target.closest && e.target.closest('details[data-history]');
+      if (!d) return;
+      if (d.open) state.openHistory.add(d.dataset.history);
+      else state.openHistory.delete(d.dataset.history);
+    }, true);
+
+    $('#list').addEventListener('click', async (e) => {
+      const btn = e.target.closest('button[data-act]');
+      if (!btn) return;
+      const id = btn.closest('.card').dataset.id;
+      const wf = state.workflows.find((w) => w.id === id);
+      if (!wf) return;
+      const act = btn.dataset.act;
+      try {
+        if (act === 'run') {
+          btn.disabled = true;
+          btn.innerHTML = 'Running...';
+          const run = await api(`/workflows/${id}/run`, { method: 'POST', body: JSON.stringify({ runAt: new Date().toISOString() }) });
+          announce(`Run finished: ${run.status}`);
+          await refresh();
+        } else if (act === 'toggle') {
+          await api(`/workflows/${id}`, { method: 'PUT', body: JSON.stringify({ enabled: !wf.enabled }) });
+          announce(`${wf.name} ${wf.enabled ? 'disabled' : 'enabled'}`);
+          await refresh();
+        } else if (act === 'edit') {
+          openEditor(wf, btn);
+        } else if (act === 'delete') {
+          if (!confirm(`Delete "${wf.name}"?`)) return;
+          await api(`/workflows/${id}`, { method: 'DELETE' });
+          state.openHistory.delete(id);
+          announce(`${wf.name} deleted`);
+          await refresh();
+        } else if (act === 'copy') {
+          await navigator.clipboard.writeText(wf.hookUrl);
+          btn.innerHTML = `${ICON.check} Copied`;
+          announce('Webhook link copied');
+          setTimeout(() => { if (document.contains(btn)) btn.innerHTML = `${ICON.copy} Copy`; }, 1200);
+        }
+      } catch (err) {
+        alert(err.message);
+        await refresh().catch(() => {});
+      }
+    });
+
+    /* ---------- editor ---------- */
+
+    let draftSteps = [];
+    let editorOpener = null;
+
+    function stepTemplate(s, i) {
+      if (s.type === 'log') {
+        return `<div class="step" data-i="${i}">
+          <div class="step-head">
+            <strong>Step ${i + 1} · Log message</strong>
+            <button type="button" class="danger small" data-remove="${i}">Remove</button>
+          </div>
+          <input data-field="name" placeholder="Step name (optional)" value="${esc(s.name || '')}" aria-label="Step name" />
+          <textarea data-field="message" placeholder="Message, e.g. Got {{payload}}" aria-label="Log message">${esc(s.message || '')}</textarea>
+        </div>`;
+      }
+      return `<div class="step" data-i="${i}">
+        <div class="step-head">
+          <strong>Step ${i + 1} · HTTP request</strong>
+          <button type="button" class="danger small" data-remove="${i}">Remove</button>
+        </div>
+        <input data-field="name" placeholder="Step name (optional)" value="${esc(s.name || '')}" aria-label="Step name" />
+        <div class="flex">
+          <select data-field="method" style="width:110px" aria-label="Method">
+            ${['GET', 'POST', 'PUT', 'PATCH', 'DELETE'].map((m) => `<option ${s.method === m ? 'selected' : ''}>${m}</option>`).join('')}
+          </select>
+          <input data-field="url" class="grow mono" placeholder="https://api.example.com/hook" value="${esc(s.url || '')}" aria-label="Request URL" />
+        </div>
+        <textarea data-field="headers" placeholder='Headers as JSON, e.g. {"Content-Type":"application/json"}' aria-label="Headers as JSON">${esc(s.headers ? JSON.stringify(s.headers, null, 2) : '')}</textarea>
+        <textarea data-field="body" placeholder='Body (for POST/PUT/PATCH), e.g. {"text":"{{payload}}"}' aria-label="Request body">${esc(s.body || '')}</textarea>
+      </div>`;
+    }
+
+    function renderSteps() {
+      $('#steps').innerHTML = draftSteps.map(stepTemplate).join('');
+    }
+
+    function readStepsFromForm() {
+      draftSteps = [...document.querySelectorAll('#steps .step')].map((el) => {
+        const get = (f) => el.querySelector(`[data-field="${f}"]`)?.value ?? '';
+        const type = el.querySelector('[data-field="url"]') ? 'http' : 'log';
+        if (type === 'log') return { type, name: get('name'), message: get('message') };
+        return { type, name: get('name'), method: get('method'), url: get('url'), headers: get('headers'), body: get('body') };
+      });
+    }
+
+    function addStep(type) {
+      readStepsFromForm();
+      draftSteps.push(type === 'log' ? { type: 'log', name: '', message: '' } : { type: 'http', name: '', method: 'GET', url: '', headers: '', body: '' });
+      renderSteps();
+      const inputs = document.querySelectorAll('#steps .step [data-field="name"]');
+      if (inputs.length) inputs[inputs.length - 1].focus();
+    }
+
+    $('#addStep').addEventListener('click', (e) => {
+      // Simple choice: add an HTTP step by default; hold Shift for a log step.
+      addStep(e.shiftKey ? 'log' : 'http');
+    });
+    $('#steps').addEventListener('click', (e) => {
+      const rm = e.target.closest('[data-remove]');
+      if (!rm) return;
+      readStepsFromForm();
+      draftSteps.splice(Number(rm.dataset.remove), 1);
+      renderSteps();
+    });
+
+    function syncTriggerFields() {
+      $('#cronWrap').hidden = $('#f-trigger').value !== 'schedule';
+    }
+    $('#f-trigger').addEventListener('change', syncTriggerFields);
+
+    function openEditor(wf, opener) {
+      state.editingId = wf ? wf.id : null;
+      editorOpener = opener || document.activeElement;
+      $('#editorTitle').textContent = wf ? 'Edit workflow' : 'New workflow';
+      $('#f-name').value = wf ? wf.name : '';
+      $('#f-trigger').value = wf ? wf.triggerType : 'webhook';
+      $('#f-cron').value = wf ? wf.cron || '' : '';
+      draftSteps = wf ? wf.steps.map((s) => ({ ...s, headers: s.headers && Object.keys(s.headers).length ? JSON.stringify(s.headers, null, 2) : '' })) : [{ type: 'http', name: '', method: 'GET', url: '', headers: '', body: '' }];
+      $('#formError').textContent = '';
+      renderSteps();
+      syncTriggerFields();
+      $('#editor').showModal();
+      $('#f-name').focus();
+    }
+
+    // Native <dialog> keeps Tab inside and closes on Escape. Give focus back to the opener on close.
+    $('#editor').addEventListener('close', () => {
+      const target = editorOpener && document.contains(editorOpener) ? editorOpener : $('#newBtn');
+      if (target) target.focus();
+    });
+
+    $('#newBtn').addEventListener('click', (e) => openEditor(null, e.currentTarget));
+    $('#cancelBtn').addEventListener('click', () => $('#editor').close());
+
+    $('#wfForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      readStepsFromForm();
+      const body = {
+        name: $('#f-name').value,
+        triggerType: $('#f-trigger').value,
+        cron: $('#f-cron').value,
+        steps: draftSteps,
+      };
+      const btn = $('#saveBtn');
+      btn.disabled = true;
+      try {
+        if (state.editingId) await api('/workflows/' + state.editingId, { method: 'PUT', body: JSON.stringify(body) });
+        else await api('/workflows', { method: 'POST', body: JSON.stringify(body) });
+        announce(state.editingId ? 'Workflow saved' : 'Workflow created');
+        $('#editor').close();
+        await refresh();
+      } catch (err) {
+        $('#formError').textContent = err.message;
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    refresh().catch((err) => {
+      $('#list').innerHTML = `<div class="card error">Could not load workflows: ${esc(err.message)}</div>`;
+    });
+
+    // Refresh in the background, but only while the tab is visible and the editor is closed.
+    setInterval(() => {
+      if (!document.hidden && !$('#editor').open) refresh().catch(() => {});
+    }, 4000);
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && !$('#editor').open) refresh().catch(() => {});
+    });
+  </script>
+</body>
+</html>
