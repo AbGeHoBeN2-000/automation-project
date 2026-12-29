@@ -33,12 +33,17 @@ function publicUser(u) {
   return u ? { id: u.id, email: u.email, name: u.name, role: u.role } : null;
 }
 
+// The TCP peer address, not X-Forwarded-For, so a client cannot pick its own bucket.
+function socketIp(req) {
+  const raw = (req.socket && req.socket.remoteAddress) || 'unknown';
+  return raw.startsWith('::ffff:') ? raw.slice(7) : raw;
+}
+
 function createAuth({ db, config }) {
   const userCount = () => db.get('SELECT COUNT(*) AS n FROM users').n;
-  const loginLimiter = createLoginLimiter({
-    maxAttempts: config.loginMaxAttempts,
-    windowMs: config.loginWindowSeconds * 1000,
-  });
+  const loginWindowMs = config.loginWindowSeconds * 1000;
+  const loginEmailLimiter = createLoginLimiter({ maxAttempts: config.loginMaxAttempts, windowMs: loginWindowMs });
+  const loginIpLimiter = createLoginLimiter({ maxAttempts: config.loginMaxIpAttempts, windowMs: loginWindowMs });
 
   function identify(req) {
     delete req.user;
@@ -138,18 +143,21 @@ function createAuth({ db, config }) {
       const body = req.body && typeof req.body === 'object' ? req.body : {};
       const email = String(body.email || '').trim().toLowerCase();
       const password = String(body.password || '');
-      const limitKey = `${req.ip || 'unknown'}|${email}`;
-      const waitSec = loginLimiter.retryAfterSeconds(limitKey);
+      const ip = socketIp(req);
+      const emailKey = `${ip}|${email}`;
+      const waitSec = Math.max(loginEmailLimiter.retryAfterSeconds(emailKey), loginIpLimiter.retryAfterSeconds(ip));
       if (waitSec > 0) {
         res.setHeader('Retry-After', String(waitSec));
         return res.status(429).json({ error: `Too many login attempts. Try again in ${waitSec} seconds.` });
       }
       const row = db.get('SELECT * FROM users WHERE email = ?', email);
       if (!row || !verifyPassword(password, row.password_hash)) {
-        loginLimiter.recordFailure(limitKey);
+        loginEmailLimiter.recordFailure(emailKey);
+        loginIpLimiter.recordFailure(ip);
         return res.status(401).json({ error: 'Email or password is not correct' });
       }
-      loginLimiter.reset(limitKey);
+      // A correct login clears the count for this email only; the per-IP count stays.
+      loginEmailLimiter.reset(emailKey);
       startSession(req, res, row);
       res.json({ user: publicUser(row) });
     });

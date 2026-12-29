@@ -136,7 +136,7 @@ try {
   await startApp(4312, SSRF_DIR, { ALLOW_PRIVATE_NETWORKS: '0' });
   await startApp(4311, AUTH_DIR, { ALLOW_PRIVATE_NETWORKS: '1', AUTH_REQUIRED: '1' });
   await startApp(4313, AUTH_LIMIT_DIR, {
-    ALLOW_PRIVATE_NETWORKS: '1', AUTH_REQUIRED: '1', LOGIN_MAX_ATTEMPTS: '2', LOGIN_WINDOW_SECONDS: '1',
+    ALLOW_PRIVATE_NETWORKS: '1', AUTH_REQUIRED: '1', LOGIN_MAX_ATTEMPTS: '2', LOGIN_MAX_IP_ATTEMPTS: '4', LOGIN_WINDOW_SECONDS: '1',
   });
 
   /* ====================== secrets ====================== */
@@ -949,6 +949,28 @@ try {
     await sleep(1100);
     const after = await lreq('POST', '/api/auth/login', { email: 'limit@example.com', password: 'limit-password-1' });
     assert.equal(after.status, 200, 'login works again after the window');
+  });
+
+  await test('wrong logins to many emails from one IP share a cap that X-Forwarded-For cannot spoof', async () => {
+    // The LIMIT server allows 2 tries per email and 4 per IP in a 1-second window.
+    // Different emails stay under the per-email cap, so only the per-IP cap can block.
+    for (let i = 1; i <= 4; i++) {
+      const r = await lreq('POST', '/api/auth/login',
+        { email: `spray${i}@example.com`, password: 'wrong-password' },
+        { 'X-Forwarded-For': `203.0.113.${i}` });
+      assert.equal(r.status, 401, `wrong try ${i} for another email gets 401`);
+    }
+    const blocked = await lreq('POST', '/api/auth/login',
+      { email: 'limit@example.com', password: 'limit-password-1' },
+      { 'X-Forwarded-For': '198.51.100.99' });
+    assert.equal(blocked.status, 429, 'a new email with a new X-Forwarded-For and the right password is still blocked');
+    assert.match(blocked.json.error, /Too many login attempts/);
+    assert.ok(Number(blocked.headers.get('retry-after')) > 0, 'Retry-After is set');
+    await sleep(1100);
+    const later = await lreq('POST', '/api/auth/login',
+      { email: 'spray5@example.com', password: 'wrong-password' },
+      { 'X-Forwarded-For': '203.0.113.50' });
+    assert.equal(later.status, 401, 'the per-IP cap lifts after the window');
   });
 
   let aliceWf = null;

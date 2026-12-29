@@ -41,6 +41,7 @@ function loadConfig(env = process.env) {
     httpTimeoutMs: intEnv(env, 'HTTP_TIMEOUT_MS', 15000, 50, 60000),
     sessionDays: intEnv(env, 'SESSION_DAYS', 7, 1, 90),
     loginMaxAttempts: intEnv(env, 'LOGIN_MAX_ATTEMPTS', 5, 1, 100),
+    loginMaxIpAttempts: intEnv(env, 'LOGIN_MAX_IP_ATTEMPTS', 20, 1, 1000),
     loginWindowSeconds: intEnv(env, 'LOGIN_WINDOW_SECONDS', 900, 1, 86400),
   };
 }
