@@ -1,0 +1,30 @@
+schemaVersion: 1
+name: GitHub push notifier (needs secret GITHUB_WEBHOOK_SECRET)
+triggerType: webhook
+cron: ""
+enabled: false
+steps:
+  - type: filter
+    name: Only the main branch
+    condition:
+      left: "{{payload.ref}}"
+      op: eq
+      right: refs/heads/main
+    then:
+      - type: log
+        name: Push on main
+        message: "Push by {{payload.pusher.name}} in {{payload.repository.full_name}}"
+    else:
+      - type: log
+        name: Other branch
+        message: "Ignored push to {{payload.ref}}"
+webhookAuth:
+  mode: hmac
+  secretName: GITHUB_WEBHOOK_SECRET
+  headerName: X-Hub-Signature-256
+  timestampHeader: ""
+  toleranceSec: 300
+notify:
+  onFailure: false
+  cooldownSec: 300
+  channels: []

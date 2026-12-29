@@ -1,0 +1,22 @@
+schemaVersion: 1
+name: Daily quote to log
+triggerType: schedule
+cron: "0 9 * * 1-5"
+enabled: true
+steps:
+  - type: http
+    name: Fetch a quote
+    method: GET
+    url: https://httpbin.org/json
+    timeoutMs: 15000
+    retries: 2
+    retryDelayMs: 1000
+  - type: log
+    name: Show quote
+    message: "Quote: {{prev.slideshow.title}} by {{prev.slideshow.author}}"
+webhookAuth:
+  mode: none
+notify:
+  onFailure: false
+  cooldownSec: 300
+  channels: []

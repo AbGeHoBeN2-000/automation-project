@@ -1,0 +1,55 @@
+schemaVersion: 1
+name: Order pipeline (needs secrets ORDER_HOOK_TOKEN and SALES_TOKEN)
+triggerType: webhook
+cron: ""
+enabled: true
+steps:
+  - type: code
+    name: Normalise the order
+    code: |
+      const price = Number((payload && payload.price) || 0);
+      const customer = (payload && payload.customer) || "guest";
+      return { customer, price, big: price >= 100 };
+  - type: filter
+    name: Big order?
+    condition:
+      left: "{{prev.big}}"
+      op: eq
+      right: "true"
+    then:
+      - type: http
+        name: Notify the sales channel
+        method: POST
+        url: https://httpbin.org/post
+        headers:
+          Content-Type: application/json
+          Authorization: "Bearer {{secrets.SALES_TOKEN}}"
+        body: '{"text":"Big order from {{prev.customer}}: {{prev.price}}"}'
+        timeoutMs: 15000
+        retries: 2
+        retryDelayMs: 1000
+        continueOnError: true
+    else:
+      - type: log
+        name: Small order
+        message: "Small order from {{prev.customer}} skipped"
+  - type: loop
+    name: Log tags
+    items: '["seen","done"]'
+    maxIterations: 10
+    body:
+      - type: log
+        name: Tag
+        message: "tag {{index}}: {{item}}"
+  - type: delay
+    name: Short pause
+    ms: 200
+webhookAuth:
+  mode: bearer
+  secretName: ORDER_HOOK_TOKEN
+notify:
+  onFailure: true
+  cooldownSec: 300
+  channels:
+    - type: webhook
+      url: https://example.com/alerts/automation

@@ -1,0 +1,1232 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="dark" />
+  <title>automation-project</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230B0D14'/%3E%3Cpath d='M11 9l-5 7 5 7M21 9l5 7-5 7M18 7l-4 18' fill='none' stroke='%234CC38A' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <style>
+    /* Fonts are served from this app (public/fonts) so it works offline. */
+    @font-face { font-family: 'Fira Sans'; font-style: normal; font-weight: 400; font-display: swap; src: url(fonts/fira-sans-400-latin.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+    @font-face { font-family: 'Fira Sans'; font-style: normal; font-weight: 400; font-display: swap; src: url(fonts/fira-sans-400-latin-ext.woff2) format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+    @font-face { font-family: 'Fira Sans'; font-style: normal; font-weight: 500; font-display: swap; src: url(fonts/fira-sans-500-latin.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+    @font-face { font-family: 'Fira Sans'; font-style: normal; font-weight: 500; font-display: swap; src: url(fonts/fira-sans-500-latin-ext.woff2) format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+    @font-face { font-family: 'Fira Sans'; font-style: normal; font-weight: 600; font-display: swap; src: url(fonts/fira-sans-600-latin.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+    @font-face { font-family: 'Fira Sans'; font-style: normal; font-weight: 600; font-display: swap; src: url(fonts/fira-sans-600-latin-ext.woff2) format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+    @font-face { font-family: 'Fira Code'; font-style: normal; font-weight: 400 700; font-display: swap; src: url(fonts/fira-code-latin.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+    @font-face { font-family: 'Fira Code'; font-style: normal; font-weight: 400 700; font-display: swap; src: url(fonts/fira-code-latin-ext.woff2) format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+
+    /* Design direction: night-shift relay panel.
+       Ink neutral ramp, one signal-green accent, quiet chrome.
+       Signature detail: numbered steps sit on a thin trace line. */
+    :root {
+      --bg: #0b0d14;
+      --surface: #11141c;
+      --raised: #1a1e28;
+      --line: rgba(238, 240, 245, 0.08);
+      --line-strong: rgba(238, 240, 245, 0.14);
+      --text: #eef0f5;
+      --text-2: #a9b0bf;
+      --muted: #7f8799;
+      --accent: #17a34a;
+      --accent-hover: #1cb857;
+      --on-accent: #06140b;
+      --ok: #4cc38a;
+      --fail: #e5484d;
+      --warn: #d99a3d;
+      --focus: #eef0f5;
+      --font-body: 'Fira Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+      --font-mono: 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --radius-card: 12px;
+      --radius-ctl: 8px;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+      --t-fast: 140ms var(--ease);
+      --t-mid: 200ms var(--ease);
+    }
+
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    html { scroll-padding-top: 72px; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font: 400 14px/1.55 var(--font-body);
+      -webkit-font-smoothing: antialiased;
+    }
+    ::selection { background: rgba(76, 195, 138, 0.28); color: var(--text); }
+
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+    /* ---------- top bar ---------- */
+    .topbar {
+      position: sticky; top: 0; z-index: 10;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+      min-height: 56px; padding: 12px 24px;
+      background: var(--bg);
+      border-bottom: 1px solid var(--line);
+    }
+    .brand { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .brand-mark { display: inline-grid; place-items: center; flex: none; color: var(--accent); }
+    .brand-name { margin: 0; font: 600 16px/1.2 var(--font-body); overflow-wrap: anywhere; }
+    .topbar-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .env-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 0 8px; height: 32px;
+      font: 400 12px/1 var(--font-mono); color: var(--muted);
+    }
+    .env-pill .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+    .user-chip { font: 500 12px/1.4 var(--font-mono); color: var(--text-2); max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    /* ---------- layout ---------- */
+    main { max-width: 1120px; margin: 0 auto; padding: 32px 24px 64px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; }
+    main > * { min-width: 0; }
+    .page-head { display: flex; align-items: baseline; gap: 8px 12px; flex-wrap: wrap; min-width: 0; }
+    .page-title { margin: 0; font: 500 28px/1.15 var(--font-body); color: var(--text); }
+    .page-count { font: 400 12.5px/1.4 var(--font-mono); color: var(--muted); font-variant-numeric: tabular-nums; }
+    .stack { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+
+    /* ---------- buttons ---------- */
+    button {
+      font: 500 13.5px/1.2 var(--font-body);
+      cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      height: 36px; padding: 0 14px;
+      border-radius: var(--radius-ctl);
+      border: 1px solid var(--line-strong);
+      background: var(--raised);
+      color: var(--text);
+      white-space: nowrap;
+      transition: background var(--t-fast), border-color var(--t-fast), color var(--t-fast), transform var(--t-fast);
+    }
+    button:hover { background: #232838; border-color: rgba(238, 240, 245, 0.22); }
+    button:active { transform: scale(0.98); }
+    button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+    button:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+    button svg { flex: none; }
+    button.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
+    button.primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+    button.ghost { background: transparent; border-color: transparent; color: var(--text-2); }
+    button.ghost:hover { background: var(--raised); border-color: var(--line); color: var(--text); }
+    button.danger { background: transparent; border-color: transparent; color: var(--text-2); }
+    button.danger:hover { background: rgba(229, 72, 77, 0.10); border-color: rgba(229, 72, 77, 0.28); color: #ef9a9c; }
+    button.small { height: 32px; padding: 0 10px; font-size: 12.5px; }
+
+    /* ---------- form controls ---------- */
+    input, select, textarea {
+      font: 400 13.5px/1.45 var(--font-body);
+      width: 100%;
+      background: #0a0c12;
+      color: var(--text);
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius-ctl);
+      padding: 8px 12px;
+      transition: border-color var(--t-fast);
+    }
+    input, select { height: 36px; }
+    input[type="checkbox"] { width: auto; height: auto; accent-color: var(--accent); }
+    input::placeholder, textarea::placeholder { color: var(--muted); }
+    input:hover, select:hover, textarea:hover { border-color: rgba(238, 240, 245, 0.22); }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(23, 163, 74, 0.18); }
+    input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+    textarea { resize: vertical; min-height: 64px; font-family: var(--font-mono); font-size: 12.5px; }
+    select { cursor: pointer; }
+    label { display: block; font: 500 12.5px/1.4 var(--font-body); color: var(--text-2); margin-bottom: 6px; }
+    label.check { display: inline-flex; align-items: center; gap: 8px; margin: 0; color: var(--text); font-size: 13px; cursor: pointer; }
+    code, .mono { font-family: var(--font-mono); font-size: 0.92em; }
+    .hint code { color: var(--text); background: var(--raised); border: 1px solid var(--line); border-radius: 4px; padding: 1px 4px; }
+
+    .row { display: grid; gap: 12px; grid-template-columns: 1fr 1fr; }
+    .row.three { grid-template-columns: 1fr 1fr 1fr; }
+    .muted { color: var(--muted); }
+    .small { font-size: 12px; }
+    .flex { display: flex; align-items: center; gap: 8px; }
+    .grow { flex: 1; min-width: 0; }
+
+    /* ---------- workflow cards ---------- */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-card);
+      padding: 20px;
+      transition: border-color var(--t-fast);
+      overflow-wrap: anywhere;
+      min-width: 0;
+    }
+    .card:hover { border-color: var(--line-strong); }
+
+    .wf-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px 16px; flex-wrap: wrap; }
+    .wf-ident { display: flex; align-items: flex-start; gap: 12px; min-width: 0; }
+    .lamp { flex: none; width: 8px; height: 8px; margin-top: 6px; border-radius: 50%; background: transparent; border: 1px solid var(--line-strong); }
+    .lamp.ok { background: var(--ok); border-color: var(--ok); }
+    .lamp.fail { background: var(--fail); border-color: var(--fail); }
+    .lamp.warn { background: var(--warn); border-color: var(--warn); }
+    .wf-ident-text { min-width: 0; }
+    .wf-title { font: 600 15px/1.4 var(--font-body); color: var(--text); }
+    .wf-sub { margin-top: 4px; color: var(--muted); font: 400 12px/1.5 var(--font-mono); font-variant-numeric: tabular-nums; }
+    .wf-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+    .badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      font: 500 11.5px/1.4 var(--font-mono); color: var(--text-2);
+      white-space: nowrap; font-variant-numeric: tabular-nums;
+    }
+    .badge.ok::before, .badge.fail::before, .badge.warn::before, .badge.accent::before {
+      content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--muted); flex: none;
+    }
+    .badge.ok::before { background: var(--ok); }
+    .badge.fail::before { background: var(--fail); }
+    .badge.warn::before { background: var(--warn); }
+    .badge.accent::before { background: var(--accent); }
+
+    .steps { position: relative; display: grid; margin-top: 16px; padding-top: 8px; border-top: 1px solid var(--line); }
+    .steps::before { content: ''; position: absolute; left: 9px; top: 32px; bottom: 24px; width: 1px; background: var(--line-strong); }
+    .step-row {
+      display: grid; grid-template-columns: 20px 52px minmax(0, 1fr); align-items: center; column-gap: 12px;
+      min-height: 32px; padding: 4px 0; min-width: 0;
+      font: 400 12.5px/1.5 var(--font-mono); color: var(--text-2);
+    }
+    .step-num {
+      position: relative; z-index: 1;
+      display: grid; place-items: center; width: 20px; height: 20px;
+      border-radius: 4px; background: var(--surface); border: 1px solid var(--line-strong);
+      color: var(--muted); font: 500 10px/1 var(--font-mono); font-variant-numeric: tabular-nums;
+    }
+    .step-text { min-width: 0; overflow-wrap: anywhere; }
+    .tag {
+      justify-self: start; padding: 2px 6px; border-radius: 4px;
+      font: 500 10.5px/1.5 var(--font-mono);
+      border: 1px solid var(--line); background: var(--raised); color: var(--text-2);
+    }
+    .tag-delete { color: #e58a8d; }
+
+    .hook {
+      display: flex; align-items: center; gap: 8px; min-width: 0;
+      margin-top: 16px; padding: 4px 4px 4px 12px;
+      background: #0a0c12;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-ctl);
+    }
+    .hook-label { flex: none; font: 500 11px/1.5 var(--font-mono); color: var(--muted); }
+    .hook code {
+      flex: 1; min-width: 0;
+      background: none; border: none; padding: 4px 0;
+      font: 400 12px/1.5 var(--font-mono); color: var(--text-2);
+      white-space: nowrap; overflow-x: auto; overflow-wrap: normal; scrollbar-width: thin;
+    }
+
+    .last-run { margin-top: 12px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .last-run .small { font-family: var(--font-mono); font-size: 11.5px; }
+
+    details { margin-top: 12px; }
+    summary {
+      display: inline-flex; align-items: center; gap: 6px;
+      cursor: pointer; list-style: none; user-select: none;
+      padding: 4px 0; border-radius: 4px;
+      color: var(--text-2); font-size: 12.5px;
+      transition: color var(--t-fast);
+    }
+    summary::-webkit-details-marker { display: none; }
+    summary:hover { color: var(--text); }
+    summary:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+    summary svg { color: var(--muted); transition: transform var(--t-fast); }
+    details[open] summary svg { transform: rotate(90deg); }
+    details[open] summary { color: var(--text); }
+
+    .run {
+      margin-top: 8px; padding: 12px;
+      background: #0a0c12;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-ctl);
+    }
+    .run-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .run-head strong, .run-step-head strong { font-weight: 500; }
+    .run-meta { color: var(--muted); font: 400 12px/1.5 var(--font-mono); font-variant-numeric: tabular-nums; }
+    .run-step { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 12.5px; display: grid; gap: 8px; }
+    .run-step-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .run-step pre {
+      margin: 0; padding: 8px 10px; max-height: 140px; overflow: auto;
+      background: var(--surface); border: 1px solid var(--line); border-radius: 4px;
+      font: 400 11.5px/1.5 var(--font-mono); color: var(--text-2);
+      white-space: pre-wrap; word-break: break-word;
+    }
+
+    /* ---------- empty state ---------- */
+    .empty { text-align: center; padding: 48px 24px; display: grid; justify-items: center; gap: 8px; }
+    .empty-icon { display: inline-grid; place-items: center; color: var(--muted); }
+    .empty-title { font: 500 16px/1.4 var(--font-body); color: var(--text); }
+    .empty-text { color: var(--muted); font-size: 13.5px; max-width: 46ch; }
+    .empty-hint { font-size: 12.5px; color: var(--muted); }
+    .empty-hint strong { color: var(--text-2); font-weight: 500; }
+
+    /* ---------- dialogs ---------- */
+    dialog {
+      width: min(720px, calc(100vw - 32px));
+      max-height: calc(100vh - 40px);
+      overflow: auto;
+      padding: 0;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--line-strong);
+      border-radius: 16px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
+    }
+    dialog::backdrop { background: rgba(5, 7, 11, 0.72); }
+    dialog h2 {
+      margin: 0; padding: 20px 24px;
+      font: 500 16px/1.3 var(--font-body);
+      border-bottom: 1px solid var(--line);
+      position: sticky; top: 0; background: var(--surface); z-index: 1;
+    }
+    #wfForm { padding: 24px; display: grid; gap: 16px; }
+    .dlg-body { padding: 24px; display: grid; gap: 16px; }
+    .dialog-foot { display: flex; justify-content: flex-end; gap: 8px; margin-top: 4px; padding-top: 16px; border-top: 1px solid var(--line); flex-wrap: wrap; }
+
+    .fieldset {
+      display: grid; gap: 12px;
+      background: #0d1018;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 16px;
+      min-width: 0;
+    }
+    .section-label { font: 500 12.5px/1.4 var(--font-body); color: var(--text-2); }
+
+    .steps-edit { display: grid; gap: 12px; margin-top: 8px; }
+    .step {
+      background: var(--raised);
+      border: 1px solid var(--line);
+      border-radius: 10px; padding: 16px;
+      display: grid; gap: 12px;
+      transition: border-color var(--t-fast);
+      min-width: 0;
+    }
+    .step:hover { border-color: var(--line-strong); }
+    .step-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .step-head strong { font: 500 12.5px/1.4 var(--font-mono); color: var(--text); }
+    .error {
+      color: #f0a3a6; font-size: 12.5px;
+      background: rgba(229, 72, 77, 0.08);
+      border: 1px solid rgba(229, 72, 77, 0.28);
+      border-radius: var(--radius-ctl); padding: 8px 12px;
+    }
+    .error:empty { display: none; }
+    .hint { color: var(--muted); font-size: 12.5px; line-height: 1.55; }
+
+    .secret-list { display: grid; gap: 8px; }
+    .secret-row {
+      display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+      padding: 8px 12px; background: #0d1018; border: 1px solid var(--line); border-radius: var(--radius-ctl);
+    }
+    .secret-row code { flex: 1; min-width: 0; color: var(--text); overflow-wrap: anywhere; }
+
+    /* ---------- auth gate ---------- */
+    .auth-gate {
+      position: fixed; inset: 0; z-index: 50;
+      display: grid; place-items: center; padding: 20px;
+      background: var(--bg);
+      overflow: auto;
+    }
+    .auth-card { width: min(400px, 100%); display: grid; gap: 12px; padding: 24px; }
+    .auth-card h2 { margin: 0; font: 500 20px/1.3 var(--font-body); }
+    .auth-card .brand { margin-bottom: 4px; }
+    .auth-card .primary { width: 100%; margin-top: 4px; }
+
+    @media (max-width: 640px) {
+      .topbar { padding: 12px 16px; }
+      .brand-name { font-size: 15px; }
+      main { padding: 20px 16px 48px; }
+      .row, .row.three { grid-template-columns: 1fr; }
+      .card { padding: 16px; }
+      .wf-actions { width: 100%; }
+      .hook { flex-wrap: wrap; }
+      .hook code { white-space: normal; overflow-wrap: anywhere; flex-basis: 100%; order: 3; padding: 0 4px 4px; }
+      .hook-label { padding-left: 4px; }
+      .hook button { margin-left: auto; }
+      dialog h2 { padding: 16px 20px; }
+      #wfForm, .dlg-body { padding: 20px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 7l-5 5 5 5"/><path d="M16 7l5 5-5 5"/><path d="M13.5 5l-3 14"/></svg>
+      </span>
+      <h1 class="brand-name">automation-project</h1>
+    </div>
+    <div class="topbar-actions">
+      <span class="env-pill" id="envPill" title="Runs on this machine"><span class="dot" aria-hidden="true"></span><span id="envLabel">local</span></span>
+      <span class="user-chip" id="userChip" hidden></span>
+      <button class="ghost small" id="logoutBtn" hidden>Sign out</button>
+      <button class="ghost small" id="secretsBtn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+        Secrets
+      </button>
+      <button class="ghost small" id="importBtn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4"/><path d="M7 9l5-5 5 5"/><path d="M5 20h14"/></svg>
+        Import
+      </button>
+      <input type="file" id="importFile" accept=".json,.yaml,.yml,application/json,text/yaml" hidden />
+      <button class="primary" id="newBtn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        New workflow
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <div class="page-head">
+      <h2 class="page-title">Workflows</h2>
+      <div class="page-count" id="count" aria-live="off"></div>
+    </div>
+    <div id="list" class="stack"></div>
+  </main>
+
+  <div id="live" class="sr-only" role="status" aria-atomic="true"></div>
+
+  <!-- sign in / first-run setup -->
+  <div id="authGate" class="auth-gate" hidden>
+    <form id="authForm" class="card auth-card" novalidate>
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 7l-5 5 5 5"/><path d="M16 7l5 5-5 5"/><path d="M13.5 5l-3 14"/></svg>
+        </span>
+        <span class="brand-name">automation-project</span>
+      </div>
+      <h2 id="authTitle">Sign in</h2>
+      <p class="hint" id="authHint">Use your account to continue.</p>
+      <div id="authNameWrap" hidden>
+        <label for="auth-name">Name</label>
+        <input id="auth-name" autocomplete="name" placeholder="Your name" />
+      </div>
+      <div>
+        <label for="auth-email">Email</label>
+        <input id="auth-email" type="email" autocomplete="username" required />
+      </div>
+      <div>
+        <label for="auth-pass">Password</label>
+        <input id="auth-pass" type="password" autocomplete="current-password" minlength="8" required />
+      </div>
+      <div id="authError" class="error" role="alert"></div>
+      <button type="submit" class="primary" id="authSubmit">Sign in</button>
+    </form>
+  </div>
+
+  <!-- secrets -->
+  <dialog id="secretsDlg" aria-labelledby="secretsTitle">
+    <h2 id="secretsTitle">Secrets</h2>
+    <div class="dlg-body">
+      <p class="hint">Secret values are encrypted and never shown again. Use them in URLs, headers, bodies, code steps and alert channels as <code>{{secrets.NAME}}</code>. Run outputs show <code>***</code> instead of the value.</p>
+      <div id="secretList" class="secret-list"></div>
+      <form id="secretForm" class="stack" novalidate>
+        <div class="row">
+          <div>
+            <label for="s-name">Name (capital letters, digits, _)</label>
+            <input id="s-name" class="mono" placeholder="API_KEY" autocomplete="off" required />
+          </div>
+          <div>
+            <label for="s-value">Value</label>
+            <input id="s-value" type="password" autocomplete="new-password" required />
+          </div>
+        </div>
+        <div id="secretError" class="error" role="alert"></div>
+        <div class="dialog-foot">
+          <button type="button" id="secretsClose">Close</button>
+          <button type="submit" class="primary" id="secretSave">Save secret</button>
+        </div>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- workflow editor -->
+  <dialog id="editor" aria-labelledby="editorTitle">
+    <h2 id="editorTitle">New workflow</h2>
+    <form id="wfForm" class="stack" method="dialog">
+      <div>
+        <label for="f-name">Name</label>
+        <input id="f-name" required placeholder="e.g. Notify Slack on deploy" autocomplete="off" />
+      </div>
+      <div class="row">
+        <div>
+          <label for="f-trigger">Trigger</label>
+          <select id="f-trigger">
+            <option value="webhook">Webhook (HTTP POST)</option>
+            <option value="schedule">Schedule (cron)</option>
+            <option value="manual">Manual only</option>
+          </select>
+        </div>
+        <div id="cronWrap" hidden>
+          <label for="f-cron">Cron expression</label>
+          <input id="f-cron" placeholder="*/5 * * * *" class="mono" autocomplete="off" />
+          <div class="hint" style="margin-top:8px">minute hour day month weekday, e.g. <code>0 9 * * 1-5</code></div>
+        </div>
+      </div>
+
+      <div id="hookAuthWrap" class="fieldset" hidden>
+        <span class="section-label">Webhook security</span>
+        <div class="row">
+          <div>
+            <label for="f-auth-mode">Check on every call</label>
+            <select id="f-auth-mode">
+              <option value="none">No check (anyone with the link)</option>
+              <option value="hmac">HMAC-SHA256 signature (GitHub and Stripe style)</option>
+              <option value="bearer">Bearer token (Authorization header)</option>
+              <option value="header">Custom header</option>
+            </select>
+          </div>
+          <div id="authSecretWrap" hidden>
+            <label for="f-auth-secret">Secret name (from Secrets)</label>
+            <input id="f-auth-secret" class="mono" list="secretNames" placeholder="HOOK_SECRET" autocomplete="off" />
+          </div>
+        </div>
+        <div id="authHmacWrap" class="row" hidden>
+          <div>
+            <label for="f-auth-sig">Signature header</label>
+            <input id="f-auth-sig" class="mono" placeholder="X-Hub-Signature-256" autocomplete="off" />
+          </div>
+          <div>
+            <label for="f-auth-ts">Timestamp header (optional)</label>
+            <input id="f-auth-ts" class="mono" placeholder="e.g. X-Timestamp" autocomplete="off" />
+          </div>
+        </div>
+        <div id="authHeaderWrap" hidden>
+          <label for="f-auth-custom">Header name</label>
+          <input id="f-auth-custom" class="mono" placeholder="X-Api-Key" autocomplete="off" />
+        </div>
+        <div id="authTolWrap" hidden>
+          <label for="f-auth-tol">Timestamp tolerance (seconds)</label>
+          <input id="f-auth-tol" type="number" min="0" max="3600" placeholder="300" />
+        </div>
+        <div class="hint" id="authHintText"></div>
+      </div>
+      <datalist id="secretNames"></datalist>
+
+      <div>
+        <span class="section-label">Steps (run in order)</span>
+        <div id="steps" class="steps-edit"></div>
+        <button type="button" class="ghost small" id="addStep" style="margin-top:12px">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+          Add step
+        </button>
+        <div class="hint" style="margin-top:8px">A new step is an HTTP request. Pick its type in the step to add a log, delay, if/else, loop, code or another workflow. Hold Shift when you click Add step for a log step.</div>
+      </div>
+      <div class="hint">Templates: <code>{{payload}}</code> trigger data, <code>{{prev}}</code> last step output, <code>{{prev.data.id}}</code> a field in JSON, <code>{{item}}</code> / <code>{{index}}</code> in a loop, <code>{{secrets.NAME}}</code> a secret.</div>
+
+      <div class="fieldset">
+        <span class="section-label">Failure alerts</span>
+        <label class="check" for="f-notify"><input type="checkbox" id="f-notify" /> Send an alert when a run fails</label>
+        <div id="notifyWrap" hidden>
+          <label for="f-channels">Channels (JSON list)</label>
+          <textarea id="f-channels" rows="3" placeholder='[{"type":"slack","url":"https://hooks.slack.com/services/{{secrets.SLACK_WEBHOOK}}"}]'></textarea>
+          <div class="flex" style="margin-top:8px; gap:12px; flex-wrap:wrap">
+            <label for="f-cooldown" style="margin:0">Cooldown (seconds)</label>
+            <input id="f-cooldown" type="number" min="0" max="86400" style="width:112px" placeholder="300" />
+            <button type="button" class="ghost small" id="testNotifyBtn" hidden>Send test alert</button>
+          </div>
+          <div class="hint" style="margin-top:8px">Types: <code>webhook</code>, <code>slack</code>, <code>discord</code>, <code>telegram</code> (add <code>"chatId"</code>). URLs can use <code>{{secrets.NAME}}</code>.</div>
+        </div>
+      </div>
+
+      <div id="formError" class="error" role="alert"></div>
+      <div class="dialog-foot">
+        <button type="button" id="cancelBtn">Cancel</button>
+        <button type="submit" class="primary" id="saveBtn">Save workflow</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script>
+    const state = { workflows: [], editingId: null, runs: {}, openHistory: new Set(), secrets: [], user: null, authEnabled: false };
+    const $ = (s) => document.querySelector(s);
+    const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+    const ICON = {
+      play: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4.5l12 7.5-12 7.5V4.5z"/></svg>',
+      copy: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>',
+      check: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>',
+      chevron: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>',
+      empty: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 7l-5 5 5 5"/><path d="M16 7l5 5-5 5"/><path d="M13.5 5l-3 14"/></svg>',
+    };
+
+    function announce(msg) { $('#live').textContent = msg; }
+
+    async function api(path, opts = {}) {
+      const res = await fetch('/api' + path, { headers: { 'Content-Type': 'application/json' }, ...opts });
+      const data = await res.json().catch(() => ({}));
+      if (res.status === 401 && !path.startsWith('/auth/')) {
+        showAuthGate(false);
+        throw new Error('Please sign in');
+      }
+      if (!res.ok) throw new Error(data.error || 'Request failed');
+      return data;
+    }
+
+    const fmtTime = (iso) => iso ? new Date(iso).toLocaleString() : '';
+    const statusClass = (s) => s === 'success' ? 'ok' : s === 'failed' ? 'fail' : s === 'running' || s === 'queued' ? 'warn' : '';
+    const jsonText = (v) => (v === undefined || v === null ? '' : typeof v === 'string' ? v : JSON.stringify(v, null, 2));
+
+    /* ---------- auth gate ---------- */
+
+    function showAuthGate(setup) {
+      $('#authGate').hidden = false;
+      $('#authTitle').textContent = setup ? 'Create the admin account' : 'Sign in';
+      $('#authHint').textContent = setup
+        ? 'This server runs with AUTH_REQUIRED=1. The first account is the admin and can add more accounts later.'
+        : 'Use your account to continue.';
+      $('#authNameWrap').hidden = !setup;
+      $('#authSubmit').textContent = setup ? 'Create account' : 'Sign in';
+      $('#auth-pass').setAttribute('autocomplete', setup ? 'new-password' : 'current-password');
+      $('#authError').textContent = '';
+      setTimeout(() => (setup ? $('#auth-name') : $('#auth-email')).focus(), 30);
+    }
+
+    $('#authForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const setup = !$('#authNameWrap').hidden;
+      const body = { email: $('#auth-email').value, password: $('#auth-pass').value };
+      if (setup) body.name = $('#auth-name').value;
+      $('#authError').textContent = '';
+      $('#authSubmit').disabled = true;
+      try {
+        await api(setup ? '/auth/setup' : '/auth/login', { method: 'POST', body: JSON.stringify(body) });
+        await boot();
+      } catch (err) {
+        $('#authError').textContent = err.message;
+      } finally {
+        $('#authSubmit').disabled = false;
+      }
+    });
+
+    $('#logoutBtn').addEventListener('click', async () => {
+      await api('/auth/logout', { method: 'POST', body: '{}' }).catch(() => {});
+      location.reload();
+    });
+
+    async function boot() {
+      const st = await api('/auth/status').catch(() => null);
+      const auth = st || { authEnabled: false, setupRequired: false, user: null };
+      state.authEnabled = auth.authEnabled;
+      state.user = auth.user;
+      $('#envLabel').textContent = auth.authEnabled ? 'server' : 'local';
+      if (auth.authEnabled) {
+        if (!auth.user) { showAuthGate(!!auth.setupRequired); return; }
+        $('#authGate').hidden = true;
+        $('#userChip').hidden = false;
+        $('#userChip').textContent = (auth.user.name || auth.user.email) + ' · ' + auth.user.role;
+        $('#logoutBtn').hidden = false;
+        $('#newBtn').hidden = auth.user.role === 'viewer';
+        $('#importBtn').hidden = auth.user.role === 'viewer';
+        $('#secretsBtn').hidden = auth.user.role === 'viewer';
+      } else {
+        $('#authGate').hidden = true;
+        $('#userChip').hidden = true;
+        $('#logoutBtn').hidden = true;
+        $('#newBtn').hidden = false;
+        $('#importBtn').hidden = false;
+        $('#secretsBtn').hidden = false;
+      }
+      await refresh();
+    }
+
+    /* ---------- workflow cards ---------- */
+
+    function triggerLabel(wf) {
+      if (wf.triggerType === 'webhook') return 'webhook trigger';
+      if (wf.triggerType === 'schedule') return 'schedule · ' + wf.cron;
+      return 'manual trigger';
+    }
+
+    function stepRowHtml(s, i) {
+      const type = s.type || 'http';
+      let tag = '<span class="tag">' + esc(type) + '</span>';
+      let text = '';
+      if (type === 'http') {
+        tag = '<span class="tag tag-' + esc(String(s.method || '').toLowerCase()) + '">' + esc(s.method) + '</span>';
+        text = s.url;
+      } else if (type === 'log') {
+        tag = '<span class="tag tag-log">log</span>';
+        text = s.message || '(empty)';
+      } else if (type === 'delay') {
+        tag = '<span class="tag tag-delay">delay</span>';
+        text = s.ms + ' ms';
+      } else if (type === 'filter') {
+        tag = '<span class="tag tag-if">if</span>';
+        const c = s.condition || {};
+        text = c.left + ' ' + c.op + (c.right ? ' ' + c.right : '') + '  →  ' + (s.then || []).length + ' / ' + (s.else || []).length + ' steps';
+      } else if (type === 'loop') {
+        tag = '<span class="tag tag-loop">loop</span>';
+        text = 'each of ' + s.items + '  →  ' + (s.body || []).length + ' steps';
+      } else if (type === 'code') {
+        tag = '<span class="tag tag-code">code</span>';
+        text = String(s.code || '').split('\n')[0].slice(0, 80);
+      } else if (type === 'workflow') {
+        tag = '<span class="tag tag-start">start</span>';
+        const target = state.workflows.find((w) => w.id === s.workflowId);
+        text = 'start ' + (target ? target.name : s.workflowId);
+      }
+      return '<div class="step-row"><span class="step-num">' + (i + 1) + '</span>' + tag + '<span class="step-text">' + esc(text) + '</span></div>';
+    }
+
+    function runHtml(run, showName) {
+      const cls = statusClass(run.status);
+      const dur = run.durationMs != null ? ' · ' + run.durationMs + ' ms' : (run.finishedAt ? ' · ' + Math.round((new Date(run.finishedAt) - new Date(run.startedAt))) + ' ms' : '');
+      const replay = run.status === 'failed' ? `<button class="small" data-act="replay" data-run="${esc(run.id)}" title="Run again from the failed step">Replay</button>` : '';
+      return `<div class="run" data-run="${esc(run.id)}">
+        <div class="run-head">
+          <span class="badge ${cls}">${esc(run.status)}</span>
+          ${showName ? `<strong>${esc(run.workflowName)}</strong>` : ''}
+          <span class="run-meta">${esc(run.source)}${run.replayOf ? ' (replay)' : ''} · ${esc(fmtTime(run.startedAt || run.createdAt))}${dur}</span>
+          ${replay}
+        </div>
+        ${run.error ? `<div class="run-meta" style="margin-top:6px">${esc(run.error)}</div>` : ''}
+        ${run.steps.map((s) => `<div class="run-step" style="margin-left:${(s.depth || 0) * 14}px">
+          <div class="run-step-head">
+            <span class="badge ${statusClass(s.status)}">${esc(s.status)}</span>
+            <strong>${esc(s.name)}</strong> <span class="run-meta">${esc(s.type)}${s.attempts > 1 ? ' · ' + s.attempts + ' attempts' : ''} · ${s.ms} ms</span>
+          </div>
+          ${s.output ? `<pre>${esc(s.output)}</pre>` : ''}
+        </div>`).join('')}
+      </div>`;
+    }
+
+    function canWrite() {
+      return !state.authEnabled || !!(state.user && state.user.role !== 'viewer');
+    }
+
+    function renderList() {
+      const list = $('#list');
+      const writable = canWrite();
+      $('#count').textContent = state.workflows.length
+        ? `${state.workflows.length} workflow${state.workflows.length === 1 ? '' : 's'}`
+        : '';
+      if (state.workflows.length === 0) {
+        list.innerHTML = `<div class="card empty">
+          <span class="empty-icon" aria-hidden="true">${ICON.empty}</span>
+          <div class="empty-title">No workflows yet</div>
+          <div class="empty-text">${writable ? 'Create one to run HTTP calls, logs, code and loops on a webhook, a schedule, or by hand.' : 'This account is read-only. An admin or editor can create workflows for you.'}</div>
+          ${writable ? '<div class="empty-hint">Start with <strong>New workflow</strong> above.</div>' : ''}
+        </div>`;
+        return;
+      }
+      list.innerHTML = state.workflows.map((wf) => {
+        const runs = state.runs[wf.id] || [];
+        const last = runs[0];
+        const stateCls = last ? 'has-' + (statusClass(last.status) || 'warn') : '';
+        const lampCls = last ? (statusClass(last.status) || 'warn') : 'idle';
+        const hookId = 'hook-' + wf.id;
+        const authMode = wf.webhookAuth && wf.webhookAuth.mode && wf.webhookAuth.mode !== 'none' ? wf.webhookAuth.mode : '';
+        const alertCount = wf.notify && wf.notify.onFailure ? (wf.notify.channels || []).length : 0;
+        const meta = [
+          triggerLabel(wf),
+          `${wf.steps.length} step${wf.steps.length === 1 ? '' : 's'}`,
+          'v' + wf.version,
+          wf.enabled ? 'enabled' : 'disabled',
+          authMode ? 'webhook ' + authMode : '',
+          alertCount ? `${alertCount} alert${alertCount === 1 ? '' : 's'}` : '',
+        ].filter(Boolean).join(' · ');
+        return `<div class="card ${stateCls}" data-id="${esc(wf.id)}">
+          <div class="wf-head">
+            <div class="wf-ident">
+              <span class="lamp ${lampCls}" aria-hidden="true"></span>
+              <div class="wf-ident-text">
+                <div class="wf-title">${esc(wf.name)}</div>
+                <div class="wf-sub">${esc(meta)}</div>
+              </div>
+            </div>
+            <div class="wf-actions">
+              ${writable ? `<button class="primary" data-act="run">${ICON.play} Run</button>
+              <button data-act="toggle">${wf.enabled ? 'Disable' : 'Enable'}</button>
+              <button data-act="edit">Edit</button>` : ''}
+              <button class="ghost small" data-act="export" data-format="json" title="Download this workflow as JSON">Export JSON</button>
+              <button class="ghost small" data-act="export" data-format="yaml" title="Download this workflow as YAML">YAML</button>
+              ${writable ? '<button data-act="delete" class="danger">Delete</button>' : ''}
+            </div>
+          </div>
+          <div class="steps">
+            ${wf.steps.map(stepRowHtml).join('')}
+          </div>
+          ${wf.hookUrl ? `<div class="hook">
+            <span class="hook-label" aria-hidden="true">POST</span>
+            <code id="${hookId}" title="${esc(wf.hookUrl)}">${esc(wf.hookUrl)}</code>
+            <button class="ghost small" data-act="copy" aria-label="Copy webhook link">${ICON.copy} Copy</button>
+          </div>` : ''}
+          <details data-history="${esc(wf.id)}" ${state.openHistory.has(wf.id) ? 'open' : ''} ${runs.length ? '' : 'hidden'}>
+            <summary>${ICON.chevron} Run history (${runs.length})</summary>
+            ${runs.slice(0, 10).map((r) => runHtml(r, false)).join('')}
+          </details>
+          ${last ? `<div class="last-run"><span class="muted small">Last run</span> <span class="badge ${statusClass(last.status)}">${esc(last.status)}</span> <span class="muted small">${esc(fmtTime(last.startedAt || last.createdAt))}</span></div>` : ''}
+        </div>`;
+      }).join('');
+    }
+
+    async function refresh() {
+      state.workflows = await api('/workflows');
+      await Promise.all(state.workflows.map(async (wf) => {
+        state.runs[wf.id] = await api('/runs?limit=10&workflowId=' + encodeURIComponent(wf.id));
+      }));
+      renderList();
+    }
+
+    // "toggle" does not bubble, so listen in the capture phase to remember which histories are open.
+    $('#list').addEventListener('toggle', (e) => {
+      const d = e.target.closest && e.target.closest('details[data-history]');
+      if (!d) return;
+      if (d.open) state.openHistory.add(d.dataset.history);
+      else state.openHistory.delete(d.dataset.history);
+    }, true);
+
+    $('#list').addEventListener('click', async (e) => {
+      const btn = e.target.closest('button[data-act]');
+      if (!btn) return;
+      const card = btn.closest('.card');
+      const id = card.dataset.id;
+      const wf = state.workflows.find((w) => w.id === id);
+      if (!wf) return;
+      const act = btn.dataset.act;
+      try {
+        if (act === 'run') {
+          btn.disabled = true;
+          btn.innerHTML = 'Running...';
+          const run = await api(`/workflows/${id}/run`, { method: 'POST', body: JSON.stringify({ runAt: new Date().toISOString() }) });
+          announce(`Run finished: ${run.status}`);
+          await refresh();
+        } else if (act === 'toggle') {
+          await api(`/workflows/${id}`, { method: 'PUT', body: JSON.stringify({ enabled: !wf.enabled }) });
+          announce(`${wf.name} ${wf.enabled ? 'disabled' : 'enabled'}`);
+          await refresh();
+        } else if (act === 'edit') {
+          openEditor(wf, btn);
+        } else if (act === 'delete') {
+          if (!confirm(`Delete "${wf.name}"?`)) return;
+          await api(`/workflows/${id}`, { method: 'DELETE' });
+          state.openHistory.delete(id);
+          announce(`${wf.name} deleted`);
+          await refresh();
+        } else if (act === 'export') {
+          window.location.href = `/api/workflows/${encodeURIComponent(id)}/export?format=${btn.dataset.format}`;
+        } else if (act === 'copy') {
+          await navigator.clipboard.writeText(wf.hookUrl);
+          btn.innerHTML = `${ICON.check} Copied`;
+          announce('Webhook link copied');
+          setTimeout(() => { if (document.contains(btn)) btn.innerHTML = `${ICON.copy} Copy`; }, 1200);
+        } else if (act === 'replay') {
+          btn.disabled = true;
+          btn.textContent = 'Replaying...';
+          const run = await api(`/runs/${encodeURIComponent(btn.dataset.run)}/replay`, { method: 'POST', body: '{}' });
+          announce(`Replay finished: ${run.status}`);
+          await refresh();
+        }
+      } catch (err) {
+        alert(err.message);
+        await refresh().catch(() => {});
+      }
+    });
+
+    /* ---------- secrets dialog ---------- */
+
+    function renderSecrets() {
+      $('#secretList').innerHTML = state.secrets.length
+        ? state.secrets.map((s) => `<div class="secret-row"><code>${esc(s.name)}</code><span class="muted small">updated ${esc(fmtTime(s.updatedAt))}</span><button class="danger small" data-secret="${esc(s.name)}">Delete</button></div>`).join('')
+        : '<div class="hint">No secrets yet. Add one below.</div>';
+      $('#secretNames').innerHTML = state.secrets.map((s) => `<option value="${esc(s.name)}"></option>`).join('');
+    }
+
+    async function loadSecrets() {
+      state.secrets = await api('/secrets');
+      renderSecrets();
+    }
+
+    $('#secretsBtn').addEventListener('click', async (e) => {
+      try {
+        await loadSecrets();
+        $('#secretError').textContent = '';
+        $('#secretsDlg').showModal();
+      } catch (err) {
+        alert(err.message);
+      }
+    });
+    $('#secretsClose').addEventListener('click', () => $('#secretsDlg').close());
+    $('#secretsDlg').addEventListener('close', () => $('#secretsBtn').focus());
+
+    $('#secretList').addEventListener('click', async (e) => {
+      const btn = e.target.closest('button[data-secret]');
+      if (!btn) return;
+      const name = btn.dataset.secret;
+      if (!confirm(`Delete secret ${name}? Workflows that use it will fail until it is set again.`)) return;
+      try {
+        await api('/secrets/' + encodeURIComponent(name), { method: 'DELETE' });
+        announce(`Secret ${name} deleted`);
+        await loadSecrets();
+        await refresh().catch(() => {});
+      } catch (err) {
+        $('#secretError').textContent = err.message;
+      }
+    });
+
+    $('#secretForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const name = $('#s-name').value.trim().toUpperCase();
+      const value = $('#s-value').value;
+      $('#secretError').textContent = '';
+      $('#secretSave').disabled = true;
+      try {
+        if (!/^[A-Z][A-Z0-9_]{0,63}$/.test(name)) throw new Error('Name must be capital letters, digits and _ (e.g. API_KEY)');
+        if (!value) throw new Error('Value is required');
+        await api('/secrets/' + encodeURIComponent(name), { method: 'PUT', body: JSON.stringify({ value }) });
+        $('#s-name').value = '';
+        $('#s-value').value = '';
+        announce(`Secret ${name} saved`);
+        await loadSecrets();
+      } catch (err) {
+        $('#secretError').textContent = err.message;
+      } finally {
+        $('#secretSave').disabled = false;
+      }
+    });
+
+    /* ---------- import ---------- */
+
+    $('#importBtn').addEventListener('click', () => $('#importFile').click());
+    $('#importFile').addEventListener('change', async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      try {
+        const text = await file.text();
+        const ct = /\.ya?ml$/i.test(file.name) ? 'text/yaml' : 'application/json';
+        const wf = await api('/workflows/import', { method: 'POST', headers: { 'Content-Type': ct }, body: text });
+        announce(`Workflow ${wf.name} imported`);
+        await refresh();
+      } catch (err) {
+        alert('Import failed: ' + err.message);
+      } finally {
+        e.target.value = '';
+      }
+    });
+
+    /* ---------- editor ---------- */
+
+    const STEP_TYPE_OPTIONS = [
+      ['http', 'HTTP request'], ['log', 'Log message'], ['delay', 'Delay (wait)'],
+      ['filter', 'If / else (filter)'], ['loop', 'Loop over a list'], ['code', 'Code (JavaScript)'], ['workflow', 'Start another workflow'],
+    ];
+    const FILTER_OPS = ['exists', 'notExists', 'eq', 'neq', 'gt', 'gte', 'lt', 'lte', 'contains', 'notContains', 'matches'];
+
+    let draftSteps = [];
+    let editorOpener = null;
+
+    function stepDraft(s) {
+      return {
+        type: s.type || 'http',
+        name: s.name || '',
+        method: s.method || 'GET',
+        url: s.url || '',
+        headers: jsonText(s.headers),
+        body: s.type === 'loop' ? jsonText(s.body) : (s.body || ''),
+        message: s.message || '',
+        ms: s.ms ?? '',
+        timeoutMs: s.timeoutMs ?? '',
+        retries: s.retries ?? '',
+        retryDelayMs: s.retryDelayMs ?? '',
+        continueOnError: !!s.continueOnError,
+        condLeft: s.condition ? s.condition.left : '{{prev}}',
+        condOp: s.condition ? s.condition.op : 'exists',
+        condRight: s.condition ? s.condition.right : '',
+        thenText: jsonText(s.then),
+        elseText: jsonText(s.else),
+        items: s.items || '',
+        maxIterations: s.maxIterations ?? '',
+        code: s.code || '',
+        workflowId: s.workflowId || '',
+        payload: s.payload || '',
+      };
+    }
+
+    function workflowOptionsHtml(selected) {
+      const opts = state.workflows.filter((w) => w.id !== state.editingId);
+      let html = '<option value="">Choose a workflow...</option>';
+      for (const w of opts) html += `<option value="${esc(w.id)}" ${selected === w.id ? 'selected' : ''}>${esc(w.name)} (${esc(w.id)})</option>`;
+      if (selected && !opts.some((w) => w.id === selected)) html += `<option value="${esc(selected)}" selected>${esc(selected)}</option>`;
+      return html;
+    }
+
+    function stepTemplate(s, i) {
+      const nameInput = `<input data-field="name" placeholder="Step name (optional)" value="${esc(s.name || '')}" aria-label="Step name" />`;
+      const typeSelect = `<select data-field="type" style="width:192px" aria-label="Step type">${STEP_TYPE_OPTIONS.map(([v, label]) => `<option value="${v}" ${s.type === v ? 'selected' : ''}>${label}</option>`).join('')}</select>`;
+      const head = `<div class="step-head"><div class="flex" style="flex-wrap:wrap"><strong>Step ${i + 1}</strong>${typeSelect}</div><button type="button" class="danger small" data-remove="${i}">Remove</button></div>`;
+      let body = '';
+      if (s.type === 'log') {
+        body = `<textarea data-field="message" placeholder="Message, e.g. Got {{payload}}" aria-label="Log message">${esc(s.message || '')}</textarea>`;
+      } else if (s.type === 'delay') {
+        body = `<div><label>Wait (milliseconds, max 300000)</label><input data-field="ms" type="number" min="0" max="300000" placeholder="1000" value="${esc(s.ms ?? '')}" aria-label="Delay in milliseconds" /></div>`;
+      } else if (s.type === 'filter') {
+        body = `<div class="row three">
+            <div><label>Value to test</label><input data-field="condLeft" class="mono" placeholder="{{prev.ok}}" value="${esc(s.condLeft ?? '')}" aria-label="Condition left value" /></div>
+            <div><label>Check</label><select data-field="condOp" aria-label="Condition op">${FILTER_OPS.map((op) => `<option value="${op}" ${s.condOp === op ? 'selected' : ''}>${op}</option>`).join('')}</select></div>
+            <div><label>Compare with</label><input data-field="condRight" class="mono" placeholder="true" value="${esc(s.condRight ?? '')}" aria-label="Condition right value" /></div>
+          </div>
+          <div><label>Then steps (JSON list)</label><textarea data-field="thenText" placeholder='[{"type":"log","message":"yes {{prev}}"}]' aria-label="Then steps">${esc(s.thenText ?? '')}</textarea></div>
+          <div><label>Else steps (JSON list)</label><textarea data-field="elseText" placeholder='[{"type":"log","message":"no"}]' aria-label="Else steps">${esc(s.elseText ?? '')}</textarea></div>`;
+      } else if (s.type === 'loop') {
+        body = `<div class="row">
+            <div><label>List to loop over</label><input data-field="items" class="mono" placeholder="{{prev.items}}" value="${esc(s.items ?? '')}" aria-label="Loop items" /></div>
+            <div><label>Max iterations (1-500)</label><input data-field="maxIterations" type="number" min="1" max="500" placeholder="100" value="${esc(s.maxIterations ?? '')}" aria-label="Max iterations" /></div>
+          </div>
+          <div><label>Steps to run for each item (JSON list; use {{item}} and {{index}})</label><textarea data-field="body" placeholder='[{"type":"log","message":"{{index}}: {{item}}"}]' aria-label="Loop body steps">${esc(s.body ?? '')}</textarea></div>`;
+      } else if (s.type === 'code') {
+        body = `<div><label>JavaScript (return a JSON value; has payload, prev, prevValue, item, index, steps, secrets)</label><textarea data-field="code" rows="5" placeholder="return { count: payload.items.length };" aria-label="Code">${esc(s.code ?? '')}</textarea></div>
+          <div><label>Timeout (milliseconds, 50-5000)</label><input data-field="timeoutMs" type="number" min="50" max="5000" placeholder="1000" value="${esc(s.timeoutMs ?? '')}" aria-label="Code timeout" /></div>`;
+      } else if (s.type === 'workflow') {
+        body = `<div><label>Workflow to start</label><select data-field="workflowId" aria-label="Workflow to start">${workflowOptionsHtml(s.workflowId || '')}</select></div>
+          <div><label>Payload for the other workflow (optional; default is this step's input)</label><textarea data-field="payload" placeholder="{{prev}}" aria-label="Payload">${esc(s.payload || '')}</textarea></div>`;
+      } else {
+        body = `<div class="flex">
+            <select data-field="method" style="width:112px" aria-label="Method">
+              ${['GET', 'POST', 'PUT', 'PATCH', 'DELETE'].map((m) => `<option ${s.method === m ? 'selected' : ''}>${m}</option>`).join('')}
+            </select>
+            <input data-field="url" class="grow mono" placeholder="https://api.example.com/hook" value="${esc(s.url || '')}" aria-label="Request URL" />
+          </div>
+          <textarea data-field="headers" placeholder='Headers as JSON, e.g. {"Content-Type":"application/json","Authorization":"Bearer {{secrets.API_KEY}}"}' aria-label="Headers as JSON">${esc(s.headers || '')}</textarea>
+          <textarea data-field="body" placeholder='Body (for POST/PUT/PATCH), e.g. {"text":"{{prev.message}}"}' aria-label="Request body">${esc(s.body || '')}</textarea>
+          <div class="row three">
+            <div><label>Timeout ms (50-60000)</label><input data-field="timeoutMs" type="number" min="50" max="60000" placeholder="15000" value="${esc(s.timeoutMs ?? '')}" aria-label="Timeout" /></div>
+            <div><label>Retries (0-5)</label><input data-field="retries" type="number" min="0" max="5" placeholder="0" value="${esc(s.retries ?? '')}" aria-label="Retries" /></div>
+            <div><label>Retry delay ms</label><input data-field="retryDelayMs" type="number" min="0" max="30000" placeholder="500" value="${esc(s.retryDelayMs ?? '')}" aria-label="Retry delay" /></div>
+          </div>
+          <label class="check"><input type="checkbox" data-field="continueOnError" ${s.continueOnError ? 'checked' : ''} /> Continue with the next step if this step fails</label>`;
+      }
+      return `<div class="step" data-i="${i}">${head}${nameInput}${body}</div>`;
+    }
+
+    function renderSteps() {
+      $('#steps').innerHTML = draftSteps.map(stepTemplate).join('');
+    }
+
+    function readStepsFromForm() {
+      draftSteps = [...document.querySelectorAll('#steps .step')].map((el) => {
+        const get = (f) => el.querySelector(`[data-field="${f}"]`)?.value ?? '';
+        const checked = (f) => !!el.querySelector(`[data-field="${f}"]`)?.checked;
+        const type = el.querySelector('[data-field="type"]')?.value || 'http';
+        return {
+          type,
+          name: get('name'),
+          method: get('method'),
+          url: get('url'),
+          headers: get('headers'),
+          body: get('body'),
+          message: get('message'),
+          ms: get('ms'),
+          timeoutMs: get('timeoutMs'),
+          retries: get('retries'),
+          retryDelayMs: get('retryDelayMs'),
+          continueOnError: checked('continueOnError'),
+          condLeft: get('condLeft'),
+          condOp: get('condOp'),
+          condRight: get('condRight'),
+          thenText: get('thenText'),
+          elseText: get('elseText'),
+          items: get('items'),
+          maxIterations: get('maxIterations'),
+          code: get('code'),
+          workflowId: get('workflowId'),
+          payload: get('payload'),
+        };
+      });
+    }
+
+    function parseStepList(text, label) {
+      const t = String(text || '').trim();
+      if (!t) return [];
+      let v;
+      try { v = JSON.parse(t); } catch { throw new Error(`${label} must be a valid JSON list of steps`); }
+      if (!Array.isArray(v)) throw new Error(`${label} must be a JSON list of steps`);
+      return v;
+    }
+
+    function buildStepsPayload() {
+      const num = (v) => { const s = String(v ?? '').trim(); return s === '' ? undefined : Number(s); };
+      return draftSteps.map((d, i) => {
+        const label = `Step ${i + 1}`;
+        const base = { type: d.type, name: d.name };
+        if (d.type === 'log') return { ...base, message: d.message };
+        if (d.type === 'delay') return { ...base, ms: num(d.ms) };
+        if (d.type === 'filter') return { ...base, condition: { left: d.condLeft, op: d.condOp, right: d.condRight }, then: parseStepList(d.thenText, `${label}: then`), else: parseStepList(d.elseText, `${label}: else`) };
+        if (d.type === 'loop') return { ...base, items: d.items, maxIterations: num(d.maxIterations), body: parseStepList(d.body, `${label}: body`) };
+        if (d.type === 'code') return { ...base, code: d.code, timeoutMs: num(d.timeoutMs) };
+        if (d.type === 'workflow') return { ...base, workflowId: d.workflowId, payload: d.payload };
+        return { ...base, method: d.method, url: d.url, headers: d.headers, body: d.body, timeoutMs: num(d.timeoutMs), retries: num(d.retries), retryDelayMs: num(d.retryDelayMs), continueOnError: d.continueOnError };
+      });
+    }
+
+    function addStep(type) {
+      readStepsFromForm();
+      draftSteps.push(stepDraft(type === 'log' ? { type: 'log', message: '' } : { type: 'http', method: 'GET' }));
+      renderSteps();
+      const inputs = document.querySelectorAll('#steps .step [data-field="name"]');
+      if (inputs.length) inputs[inputs.length - 1].focus();
+    }
+
+    $('#addStep').addEventListener('click', (e) => addStep(e.shiftKey ? 'log' : 'http'));
+    $('#steps').addEventListener('click', (e) => {
+      const rm = e.target.closest('[data-remove]');
+      if (!rm) return;
+      readStepsFromForm();
+      draftSteps.splice(Number(rm.dataset.remove), 1);
+      renderSteps();
+    });
+    $('#steps').addEventListener('change', (e) => {
+      if (!e.target.matches('[data-field="type"]')) return;
+      const el = e.target.closest('.step');
+      const idx = Number(el.dataset.i);
+      readStepsFromForm();
+      const d = draftSteps[idx];
+      d.type = e.target.value;
+      if (d.type === 'http' && !d.method) d.method = 'GET';
+      if (d.type === 'filter') { if (!d.condLeft) d.condLeft = '{{prev}}'; if (!d.condOp) d.condOp = 'exists'; }
+      draftSteps[idx] = stepDraft(draftSteps[idx]);
+      // keep the raw text the user typed for fields that exist in the old type
+      draftSteps[idx].name = d.name;
+      renderSteps();
+    });
+
+    function syncEditorFields() {
+      const trigger = $('#f-trigger').value;
+      $('#cronWrap').hidden = trigger !== 'schedule';
+      $('#hookAuthWrap').hidden = trigger !== 'webhook';
+      const mode = $('#f-auth-mode').value;
+      $('#authSecretWrap').hidden = mode === 'none';
+      $('#authHmacWrap').hidden = mode !== 'hmac';
+      $('#authTolWrap').hidden = mode !== 'hmac';
+      $('#authHeaderWrap').hidden = mode !== 'header';
+      $('#authHintText').textContent = mode === 'hmac'
+        ? 'Sign the raw body with HMAC-SHA256 using the secret. Header value: sha256=<hex>. With a timestamp header, the signed text is "<timestamp>.<body>" and old timestamps are rejected.'
+        : mode === 'bearer' ? 'Calls must send Authorization: Bearer <secret value>.'
+        : mode === 'header' ? 'Calls must send the header with the secret value.'
+        : 'Anyone with the link can start this workflow. Add a check for public links.';
+      $('#notifyWrap').hidden = !$('#f-notify').checked;
+      $('#testNotifyBtn').hidden = !(state.editingId && $('#f-notify').checked);
+    }
+
+    $('#f-trigger').addEventListener('change', syncEditorFields);
+    $('#f-auth-mode').addEventListener('change', syncEditorFields);
+    $('#f-notify').addEventListener('change', syncEditorFields);
+
+    function openEditor(wf, opener) {
+      state.editingId = wf ? wf.id : null;
+      editorOpener = opener || document.activeElement;
+      $('#editorTitle').textContent = wf ? 'Edit workflow' : 'New workflow';
+      $('#f-name').value = wf ? wf.name : '';
+      $('#f-trigger').value = wf ? wf.triggerType : 'webhook';
+      $('#f-cron').value = wf ? wf.cron || '' : '';
+      draftSteps = wf ? wf.steps.map((s) => stepDraft(s)) : [stepDraft({ type: 'http', method: 'GET' })];
+      const wa = wf && wf.webhookAuth ? wf.webhookAuth : { mode: 'none' };
+      $('#f-auth-mode').value = wa.mode || 'none';
+      $('#f-auth-secret').value = wa.secretName || '';
+      $('#f-auth-sig').value = wa.mode === 'hmac' ? wa.headerName || '' : '';
+      $('#f-auth-ts').value = wa.timestampHeader || '';
+      $('#f-auth-tol').value = wa.toleranceSec ?? '';
+      $('#f-auth-custom').value = wa.mode === 'header' ? wa.headerName || '' : '';
+      const n = wf && wf.notify ? wf.notify : { onFailure: false, cooldownSec: 300, channels: [] };
+      $('#f-notify').checked = !!n.onFailure;
+      $('#f-channels').value = n.channels && n.channels.length ? JSON.stringify(n.channels, null, 2) : '';
+      $('#f-cooldown').value = n.cooldownSec ?? 300;
+      $('#formError').textContent = '';
+      renderSteps();
+      syncEditorFields();
+      loadSecrets().catch(() => {});
+      $('#editor').showModal();
+      $('#f-name').focus();
+    }
+
+    function readAuthFromForm() {
+      const mode = $('#f-auth-mode').value;
+      if (mode === 'none') return { mode: 'none' };
+      const secretName = $('#f-auth-secret').value.trim().toUpperCase();
+      if (mode === 'bearer') return { mode, secretName };
+      if (mode === 'header') return { mode, secretName, headerName: $('#f-auth-custom').value.trim() };
+      const out = { mode, secretName, headerName: $('#f-auth-sig').value.trim() || 'X-Hub-Signature-256', timestampHeader: $('#f-auth-ts').value.trim() };
+      if ($('#f-auth-tol').value.trim() !== '') out.toleranceSec = Number($('#f-auth-tol').value);
+      return out;
+    }
+
+    function readNotifyFromForm() {
+      const onFailure = $('#f-notify').checked;
+      let channels = [];
+      const text = $('#f-channels').value.trim();
+      if (text) {
+        try { channels = JSON.parse(text); } catch { throw new Error('Alert channels must be a JSON list, e.g. [{"type":"slack","url":"..."}]'); }
+        if (!Array.isArray(channels)) throw new Error('Alert channels must be a JSON list');
+      }
+      const out = { onFailure, channels };
+      if ($('#f-cooldown').value.trim() !== '') out.cooldownSec = Number($('#f-cooldown').value);
+      return out;
+    }
+
+    // Native <dialog> keeps Tab inside and closes on Escape. Give focus back to the opener on close.
+    $('#editor').addEventListener('close', () => {
+      const target = editorOpener && document.contains(editorOpener) ? editorOpener : $('#newBtn');
+      if (target) target.focus();
+    });
+
+    $('#newBtn').addEventListener('click', (e) => openEditor(null, e.currentTarget));
+    $('#cancelBtn').addEventListener('click', () => $('#editor').close());
+
+    $('#testNotifyBtn').addEventListener('click', async () => {
+      if (!state.editingId) return;
+      try {
+        const out = await api(`/workflows/${state.editingId}/test-notify`, { method: 'POST', body: '{}' });
+        alert(out.ok ? 'Test alert sent.' : 'Test alert finished with problems: ' + JSON.stringify(out.results));
+      } catch (err) {
+        alert(err.message);
+      }
+    });
+
+    $('#wfForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = $('#saveBtn');
+      try {
+        readStepsFromForm();
+        const body = {
+          name: $('#f-name').value,
+          triggerType: $('#f-trigger').value,
+          cron: $('#f-cron').value,
+          steps: buildStepsPayload(),
+          webhookAuth: readAuthFromForm(),
+          notify: readNotifyFromForm(),
+        };
+        btn.disabled = true;
+        if (state.editingId) await api('/workflows/' + state.editingId, { method: 'PUT', body: JSON.stringify(body) });
+        else await api('/workflows', { method: 'POST', body: JSON.stringify(body) });
+        announce(state.editingId ? 'Workflow saved' : 'Workflow created');
+        $('#editor').close();
+        await refresh();
+      } catch (err) {
+        $('#formError').textContent = err.message;
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    /* ---------- start ---------- */
+
+    boot().catch((err) => {
+      $('#list').innerHTML = `<div class="card error">Could not load workflows: ${esc(err.message)}</div>`;
+    });
+
+    // Refresh in the background, but only while the tab is visible and no dialog or sign-in is open.
+    setInterval(() => {
+      if (!document.hidden && !$('#editor').open && !$('#secretsDlg').open && $('#authGate').hidden) refresh().catch(() => {});
+    }, 4000);
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && !$('#editor').open && !$('#secretsDlg').open && $('#authGate').hidden) refresh().catch(() => {});
+    });
+  </script>
+</body>
+</html>
