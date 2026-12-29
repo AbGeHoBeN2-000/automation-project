@@ -129,8 +129,11 @@ CREATE INDEX IF NOT EXISTS idx_alert_log ON alert_log(workflow_id, channel, sent
 `;
 
 function openDatabase(dbFile) {
-  fs.mkdirSync(path.dirname(dbFile), { recursive: true });
+  const dir = path.dirname(dbFile);
+  fs.mkdirSync(dir, { recursive: true, mode: 0o700 });
   const raw = new DatabaseSync(dbFile);
+  try { fs.chmodSync(dir, 0o700); } catch { /* best effort (for example on Windows) */ }
+  try { fs.chmodSync(dbFile, 0o600); } catch { /* best effort (for example on Windows) */ }
   raw.exec('PRAGMA journal_mode = WAL');
   raw.exec('PRAGMA synchronous = NORMAL');
   raw.exec('PRAGMA foreign_keys = ON');

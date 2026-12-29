@@ -26,7 +26,7 @@ function loadConfig(env = process.env) {
     legacyJsonFile: path.join(dataDir, 'db.json'),
     publicDir: path.join(root, 'public'),
     port: intEnv(env, 'PORT', 3001, 0, 65535),
-    host: env.HOST || '0.0.0.0',
+    host: env.HOST || '127.0.0.1',
     masterKey: env.MASTER_KEY || '',
     masterKeyFile: env.MASTER_KEY_FILE || path.join(dataDir, 'master.key'),
     allowPrivateNetworks: boolEnv(env, 'ALLOW_PRIVATE_NETWORKS', false),
@@ -43,6 +43,9 @@ function loadConfig(env = process.env) {
     loginMaxAttempts: intEnv(env, 'LOGIN_MAX_ATTEMPTS', 5, 1, 100),
     loginMaxIpAttempts: intEnv(env, 'LOGIN_MAX_IP_ATTEMPTS', 20, 1, 1000),
     loginWindowSeconds: intEnv(env, 'LOGIN_WINDOW_SECONDS', 900, 1, 86400),
+    apiRateLimit: intEnv(env, 'API_RATE_LIMIT', 600, 1, 1000000),
+    hookRateLimit: intEnv(env, 'HOOK_RATE_LIMIT', 120, 1, 1000000),
+    rateLimitWindowSeconds: intEnv(env, 'RATE_LIMIT_WINDOW_SECONDS', 60, 1, 3600),
   };
 }
 

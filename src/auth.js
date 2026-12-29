@@ -9,6 +9,7 @@ const crypto = require('node:crypto');
 const { hashPassword, verifyPassword, sha256hex, newToken } = require('./crypto');
 const { userFromRow } = require('./db');
 const { createLoginLimiter } = require('./login-limit');
+const { socketIp } = require('./rate-limit');
 
 const LOCAL_USER = { id: 'local', email: 'local@localhost', name: 'Local user', role: 'admin' };
 const ROLES = ['admin', 'editor', 'viewer'];
@@ -33,11 +34,6 @@ function publicUser(u) {
   return u ? { id: u.id, email: u.email, name: u.name, role: u.role } : null;
 }
 
-// The TCP peer address, not X-Forwarded-For, so a client cannot pick its own bucket.
-function socketIp(req) {
-  const raw = (req.socket && req.socket.remoteAddress) || 'unknown';
-  return raw.startsWith('::ffff:') ? raw.slice(7) : raw;
-}
 
 function createAuth({ db, config }) {
   const userCount = () => db.get('SELECT COUNT(*) AS n FROM users').n;

@@ -18,6 +18,7 @@ A self-hosted automation platform for developers. Make a workflow, pick a trigge
 - **Import, export, versions**: flows as JSON or YAML (with `schemaVersion`), a saved version on every change, and restore.
 - **Accounts and roles** (optional): `AUTH_REQUIRED=1` turns on email/password login, roles `admin`, `editor`, `viewer`, per-user workflows and secrets, and API keys for scripts. Wrong logins are rate limited per email and per IP.
 - **SSRF guard**: HTTP steps and alert channels cannot reach loopback, private, link-local or cloud metadata addresses unless you allow it.
+- **Safer defaults**: listens on `127.0.0.1` unless `HOST` is set, sends CSP and other security headers, blocks cross-origin API calls, rate limits API and webhook calls per IP, and keeps data files owner-only.
 - **CLI**: `automate list | run | runs | import | export | replay | versions | restore | secrets | whoami`.
 - **Docker, Compose, GitHub Actions CI, ESLint, examples, contributor docs.**
 
@@ -38,6 +39,8 @@ npm start
 Open http://localhost:3001.
 
 To use another port: `PORT=8080 npm start` (PowerShell: `$env:PORT=8080; npm start`).
+
+The server listens on `127.0.0.1` only by default. To let other machines connect, set `HOST=0.0.0.0` and turn on `AUTH_REQUIRED=1` first.
 
 ### With Docker
 
@@ -166,6 +169,7 @@ With `AUTH_REQUIRED=1`:
 - Workflows and secrets belong to one user. Other users get 404.
 - Login uses an HttpOnly, SameSite=Lax cookie; cookie requests that change data from another origin are blocked.
 - Wrong passwords are limited two ways inside `LOGIN_WINDOW_SECONDS` (default 900): per IP and email after `LOGIN_MAX_ATTEMPTS` fails (default 5), and per IP across all emails after `LOGIN_MAX_IP_ATTEMPTS` fails (default 20). The reply is 429 with a `Retry-After` header, even for the right password. A correct login clears the email count, not the IP count. The IP is the TCP address, not `X-Forwarded-For`, so a client cannot spoof it. Counters live in memory and reset on restart.
+- API calls and webhook calls are also limited per IP inside `RATE_LIMIT_WINDOW_SECONDS` (default 60): `API_RATE_LIMIT` (default 600) for `/api/*` and `HOOK_RATE_LIMIT` (default 120) for `/api/hooks/*`. The reply is 429 with `Retry-After`. `/api/health` is not limited.
 - `POST /api/auth/keys` (or the CLI) makes an API key like `ap_...`. Only its hash is stored; the full key is shown once. Send it as `Authorization: Bearer ap_...`.
 - The admin adds users with `POST /api/users` (or the CLI/curl) — there is no user page in the UI yet.
 
@@ -199,7 +203,7 @@ automate secrets set API_KEY my-value
 | Variable | Default | Use |
 | --- | --- | --- |
 | `PORT` | `3001` | HTTP port. |
-| `HOST` | `0.0.0.0` | Listen address. Set `127.0.0.1` to stay local only. |
+| `HOST` | `127.0.0.1` | Listen address. Set `0.0.0.0` only when other machines must connect (with `AUTH_REQUIRED=1`). Docker sets `0.0.0.0` inside the container. |
 | `DATA_DIR` | `./data` | Folder for `app.db`, `master.key` and the WAL files. |
 | `MASTER_KEY` | (key file) | 32-byte key for secrets: 64 hex characters or base64. |
 | `AUTH_REQUIRED` | `0` | `1` turns on accounts, roles and API keys. |
@@ -216,10 +220,13 @@ automate secrets set API_KEY my-value
 | `LOGIN_MAX_ATTEMPTS` | `5` | Wrong passwords per IP and email before login is blocked. |
 | `LOGIN_MAX_IP_ATTEMPTS` | `20` | Wrong passwords per IP across all emails before login is blocked. |
 | `LOGIN_WINDOW_SECONDS` | `900` | Time window for the wrong-password counts. |
+| `API_RATE_LIMIT` | `600` | API requests per IP in the rate window. |
+| `HOOK_RATE_LIMIT` | `120` | Webhook requests per IP in the rate window. |
+| `RATE_LIMIT_WINDOW_SECONDS` | `60` | Time window for the API and webhook rate limits. |
 
 ## Data, backup and the old db.json
 
-- Everything is in `data/app.db` (SQLite, WAL mode). Stop the server or use `sqlite3 data/app.db ".backup backup.db"` to copy it. Do not lose `data/master.key` (or `MASTER_KEY`).
+- Everything is in `data/app.db` (SQLite, WAL mode). Stop the server or use `sqlite3 data/app.db ".backup backup.db"` to copy it. Do not lose `data/master.key` (or `MASTER_KEY`). The data folder is owner-only (0700), and `app.db` and `master.key` are owner-only (0600).
 - Upgrading from version 0.1: if `data/db.json` exists and the database has no workflows yet, the server imports workflows and runs once and renames the file to `db.json.migrated`. A broken `db.json` is skipped with a warning; the server starts clean.
 - `data/`, `node_modules/`, `.env`, screenshots and zip files are ignored by Git.
 
@@ -259,17 +266,18 @@ npm run lint
 npm test
 ```
 
-- `tests/full.test.mjs`: 63 API and runner checks (validation, templates, webhooks, schedules, history caps, restart, crash recovery). It starts its own server on port 4200 with a temporary data folder and a local echo server — no internet needed.
-- `tests/advanced.test.mjs`: 48 checks for secrets, webhook auth, step types, retries, timeouts, idempotency, dry-run, replay, import/export, versions, alerts, queue retry, chain depth, SSRF blocking, accounts and roles, login rate limits, API keys, CLI, and the old `db.json` import. Ports 4310–4314 must be free.
+- `tests/full.test.mjs`: 64 API and runner checks (validation, templates, webhooks, schedules, history caps, restart, crash recovery). It starts its own server on port 4200 with a temporary data folder and a local echo server — no internet needed.
+- `tests/advanced.test.mjs`: 50 checks for secrets, webhook auth, step types, retries, timeouts, idempotency, dry-run, replay, import/export, versions, alerts, queue retry, chain depth, SSRF blocking, security headers, file permissions, accounts and roles, login rate limits, API and webhook rate limits, API keys, CLI, and the old `db.json` import. Ports 4310–4315 must be free.
 - `npm test` runs both files with `node --test`. The tests use only local HTTP servers and temporary folders.
 
 ## Security notes and limits
 
-- Turn on `AUTH_REQUIRED=1` before you put the server on a network, and put TLS in front (reverse proxy or tunnel). Set `PUBLIC_BASE_URL` so webhook links are right.
+- The server binds to `127.0.0.1` by default. Keep that unless other machines must connect; then set `HOST=0.0.0.0`, turn on `AUTH_REQUIRED=1`, and put TLS in front (reverse proxy or tunnel). Set `PUBLIC_BASE_URL` so webhook links are right. Docker and Compose set `HOST=0.0.0.0` and `AUTH_REQUIRED=1` for you.
+- Responses send a Content-Security-Policy, `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer` and `X-Frame-Options: DENY`. Browser calls to `/api/*` from another origin get 403; there is no CORS allow header. Webhooks stay callable from any origin because external services call them.
 - `ALLOW_PRIVATE_NETWORKS=1` turns the SSRF guard off. Only do that when every editor is trusted.
 - The SSRF guard checks the URL and every DNS answer before each request and redirect. A DNS name that changes its answer between the check and the connection (DNS rebinding) is a remaining risk; run untrusted workflows on a host without access to sensitive internal services.
 - The `code` step runs in a worker thread with a memory cap in a `vm` context without `require` or `process`, but a `vm` context is not a hard security boundary against a determined attacker. Give editor accounts only to people you trust with code execution on the server.
-- Only login is rate limited (per IP and email, and per IP across all emails). API and webhook requests have no rate limit yet; put a proxy limit in front if the server is public. Behind a reverse proxy, all clients share the proxy's address for the per-IP limit, so add a proxy rate limit too.
+- Login, API and webhook calls are rate limited per IP. Behind a reverse proxy, all clients share the proxy's address for the per-IP limit, so add a proxy rate limit too. Restarting the server clears the counters.
 - The queue runs inside the server process. One server instance per database file is the supported setup (for more, move the queue to Redis/BullMQ).
 
 ## Design

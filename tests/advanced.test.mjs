@@ -32,11 +32,13 @@ const MAIN_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'automation-adv-main-'));
 const SSRF_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'automation-adv-ssrf-'));
 const AUTH_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'automation-adv-auth-'));
 const AUTH_LIMIT_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'automation-adv-limit-'));
+const RATE_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'automation-adv-rate-'));
 const MAIN_DB = path.join(MAIN_DIR, 'app.db');
 const MAIN = 'http://127.0.0.1:4310';
 const SSRF = 'http://127.0.0.1:4312';
 const AUTH = 'http://127.0.0.1:4311';
 const LIMIT = 'http://127.0.0.1:4313';
+const RATE = 'http://127.0.0.1:4315';
 
 /* ---------- echo server ---------- */
 const echoLog = [];
@@ -118,6 +120,7 @@ const req = (method, p, body, headers) => rawFetch(MAIN, method, p, { body, head
 const sreq = (method, p, body, headers) => rawFetch(SSRF, method, p, { body, headers });
 const areq = (method, p, body, headers) => rawFetch(AUTH, method, p, { body, headers });
 const lreq = (method, p, body, headers) => rawFetch(LIMIT, method, p, { body, headers });
+const rreq = (method, p, body, headers) => rawFetch(RATE, method, p, { body, headers });
 const mkWf = (over = {}) => ({ name: 'Adv wf', triggerType: 'manual', steps: [{ type: 'log', name: 'L', message: 'hi' }], ...over });
 const delWf = (id) => req('DELETE', `/api/workflows/${id}`);
 const runWf = (id, payload) => req('POST', `/api/workflows/${id}/run`, payload);
@@ -137,6 +140,27 @@ try {
   await startApp(4311, AUTH_DIR, { ALLOW_PRIVATE_NETWORKS: '1', AUTH_REQUIRED: '1' });
   await startApp(4313, AUTH_LIMIT_DIR, {
     ALLOW_PRIVATE_NETWORKS: '1', AUTH_REQUIRED: '1', LOGIN_MAX_ATTEMPTS: '2', LOGIN_MAX_IP_ATTEMPTS: '4', LOGIN_WINDOW_SECONDS: '1',
+  });
+  await startApp(4315, RATE_DIR, {
+    ALLOW_PRIVATE_NETWORKS: '1', API_RATE_LIMIT: '4', HOOK_RATE_LIMIT: '2', RATE_LIMIT_WINDOW_SECONDS: '1',
+  });
+
+  await test('security headers are set, the API is same-origin only, and data files are private', async () => {
+    const page = await req('GET', '/');
+    const csp = page.headers.get('content-security-policy') || '';
+    assert.match(csp, /default-src 'self'/);
+    assert.match(csp, /frame-ancestors 'none'/);
+    assert.match(csp, /object-src 'none'/);
+    assert.equal(page.headers.get('x-content-type-options'), 'nosniff');
+    assert.equal(page.headers.get('referrer-policy'), 'no-referrer');
+    assert.equal(page.headers.get('x-frame-options'), 'DENY');
+    assert.equal((await req('GET', '/api/health')).headers.get('x-content-type-options'), 'nosniff');
+    assert.equal((await req('GET', '/api/workflows', undefined, { Origin: 'http://evil.example' })).status, 403, 'cross-origin API call is blocked');
+    assert.equal((await req('GET', '/api/workflows', undefined, { Origin: MAIN })).status, 200, 'same-origin API call works');
+    if (process.platform !== 'win32') {
+      assert.equal(fs.statSync(MAIN_DB).mode & 0o777, 0o600, 'database file is owner-only');
+      assert.equal(fs.statSync(MAIN_DIR).mode & 0o777, 0o700, 'data folder is owner-only');
+    }
   });
 
   /* ====================== secrets ====================== */
@@ -973,6 +997,33 @@ try {
     assert.equal(later.status, 401, 'the per-IP cap lifts after the window');
   });
 
+  await test('API and webhook calls are rate limited per IP, and health checks are not', async () => {
+    // The RATE server allows 4 API calls and 2 webhook calls per IP in a 1-second window.
+    const wf = (await rreq('POST', '/api/workflows', mkWf({
+      name: 'Rate hook', triggerType: 'webhook', steps: [{ type: 'log', name: 'L', message: 'ok' }],
+    }))).json;
+    for (let i = 0; i < 3; i++) {
+      assert.equal((await rreq('GET', '/api/workflows')).status, 200, `API call ${i + 2} is allowed`);
+    }
+    const blocked = await rreq('GET', '/api/workflows');
+    assert.equal(blocked.status, 429, 'the fifth API call in the window is blocked');
+    assert.match(blocked.json.error, /Too many requests/);
+    assert.ok(Number(blocked.headers.get('retry-after')) > 0, 'Retry-After is set');
+    for (let i = 0; i < 4; i++) {
+      assert.equal((await rreq('GET', '/api/health')).status, 200, 'health checks are not rate limited');
+    }
+    assert.equal((await rreq('POST', `/api/hooks/${wf.id}`, { a: 1 })).status, 200);
+    assert.equal((await rreq('POST', `/api/hooks/${wf.id}`, { a: 2 })).status, 200);
+    const hookBlocked = await rreq('POST', `/api/hooks/${wf.id}`, { a: 3 });
+    assert.equal(hookBlocked.status, 429, 'the third webhook call in the window is blocked');
+    assert.match(hookBlocked.json.error, /Too many requests/);
+    assert.ok(Number(hookBlocked.headers.get('retry-after')) > 0);
+    await sleep(1100);
+    assert.equal((await rreq('GET', '/api/workflows')).status, 200, 'the API works again after the window');
+    assert.equal((await rreq('POST', `/api/hooks/${wf.id}`, { a: 4 })).status, 200, 'the webhook works again after the window');
+    assert.equal((await rreq('DELETE', `/api/workflows/${wf.id}`)).status, 200);
+  });
+
   let aliceWf = null;
   let adminWf = null;
   await test('users see only their own workflows, and viewers can only read', async () => {
@@ -1159,7 +1210,7 @@ try {
 } finally {
   for (const child of apps) await stopApp(child);
   echo.close();
-  for (const dir of [MAIN_DIR, SSRF_DIR, AUTH_DIR, AUTH_LIMIT_DIR]) fs.rmSync(dir, { recursive: true, force: true });
+  for (const dir of [MAIN_DIR, SSRF_DIR, AUTH_DIR, AUTH_LIMIT_DIR, RATE_DIR]) fs.rmSync(dir, { recursive: true, force: true });
 }
 
 console.log(results.join('\n'));

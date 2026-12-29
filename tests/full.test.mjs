@@ -162,6 +162,7 @@ try {
     ['http url bad scheme', { name: 'x', steps: [{ type: 'http', url: 'ftp://a.b' }] }, /must start with http/],
     ['http bad method', { name: 'x', steps: [{ type: 'http', method: 'TRACE', url: 'http://a.b' }] }, /unsupported method/],
     ['http bad headers JSON', { name: 'x', steps: [{ type: 'http', url: 'http://a.b', headers: '{oops' }] }, /headers must be valid JSON/],
+    ['http prototype header', { name: 'x', steps: [{ type: 'http', url: 'http://a.b', headers: '{"__proto__":"x"}' }] }, /header name is not allowed/],
     ['too many steps', { name: 'x', steps: Array.from({ length: 21 }, () => ({ type: 'log' })) }, /at most 20 steps/],
     ['schedule bad cron', { name: 'x', triggerType: 'schedule', cron: 'every day', steps: [{ type: 'log' }] }, /Cron expression is not valid/],
     ['schedule empty cron', { name: 'x', triggerType: 'schedule', cron: '', steps: [{ type: 'log' }] }, /Cron expression is not valid/],

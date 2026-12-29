@@ -13,6 +13,7 @@ const AUTH_MODES = ['none', 'bearer', 'hmac', 'header'];
 const NOTIFY_TYPES = ['webhook', 'slack', 'discord', 'telegram'];
 const SECRET_NAME_RE = /^[A-Z][A-Z0-9_]{0,63}$/;
 const HEADER_NAME_RE = /^[A-Za-z0-9-]{1,64}$/;
+const BLOCKED_HEADER_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
 const LIMITS = { maxTopSteps: 20, maxSubSteps: 10, maxDepth: 3, maxTotalNodes: 100, maxCodeChars: 20000 };
 
 const newId = () => crypto.randomBytes(6).toString('hex');
@@ -30,17 +31,22 @@ function intInRange(value, min, max, fallback, label, field) {
 
 function cleanHeaders(raw, label) {
   const headers = {};
+  const add = (k, v) => {
+    if (BLOCKED_HEADER_KEYS.has(String(k).toLowerCase())) throw new Error(`${label}: header name is not allowed`);
+    headers[k] = String(v);
+  };
   if (raw && typeof raw === 'object' && !Array.isArray(raw)) {
-    for (const [k, v] of Object.entries(raw)) headers[k] = String(v);
+    for (const [k, v] of Object.entries(raw)) add(k, v);
     return headers;
   }
   if (typeof raw === 'string' && raw.trim()) {
     try {
       const parsed = JSON.parse(raw);
       if (!isPlainObject(parsed)) throw new Error('not an object');
-      for (const [k, v] of Object.entries(parsed)) headers[k] = String(v);
-    } catch {
-      throw new Error(`${label}: headers must be valid JSON`);
+      for (const [k, v] of Object.entries(parsed)) add(k, v);
+    } catch (err) {
+      if (err.message && err.message.includes('header name is not allowed')) throw err;
+      throw new Error(`${label}: headers must be valid JSON`, { cause: err });
     }
   }
   return headers;

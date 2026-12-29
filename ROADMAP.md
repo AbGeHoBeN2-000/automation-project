@@ -15,7 +15,8 @@ This is a wish list, not a promise. Pick something, open an issue first so we ca
 - JSON/YAML import and export with `schemaVersion`, saved versions and restore.
 - Accounts, roles (admin, editor, viewer), per-user workflows and secrets, API keys, CSRF origin check.
 - SSRF guard for HTTP steps and alerts.
-- CLI (`automate`), Dockerfile, docker-compose, GitHub Actions CI, ESLint, tests, examples.
+- Safer defaults: bind to `127.0.0.1`, CSP and security headers, same-origin API guard, API and webhook rate limits, owner-only data files.
+- CLI (`automate`), Dockerfile, docker-compose, GitHub Actions CI (lint, tests, audit), ESLint, tests, examples.
 
 ## Next (medium)
 
@@ -24,7 +25,6 @@ This is a wish list, not a promise. Pick something, open an issue first so we ca
 - **More triggers**: GitHub/GitLab webhook presets (signature header + event filter), incoming email (IMAP), file watcher, "on failure of workflow X".
 - **Wait for a child workflow** in the `workflow` step, with a timeout.
 - **Step inputs**: structured JSON bodies and header tables in the editor instead of text fields.
-- **Rate limits** on the API and webhook hooks (login attempts are already limited).
 - **Audit log** of who changed what (login, workflow save, secret change, job retry).
 - **Run retention policies** per workflow and a vacuum/backup helper script.
 

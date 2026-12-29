@@ -1,5 +1,8 @@
 'use strict';
 
+// New files (database, WAL files, master key) are readable by the server user only.
+process.umask(0o077);
+
 const { loadConfig } = require('./src/config');
 const { openDatabase, migrateLegacyJson } = require('./src/db');
 const { loadMasterKey } = require('./src/crypto');

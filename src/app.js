@@ -6,6 +6,7 @@ const { cleanWorkflow, SECRET_NAME_RE } = require('./validate');
 const { createAuth } = require('./auth');
 const { verifyWebhookRequest } = require('./webhook-auth');
 const { exportWorkflow, toYaml, parseDocument, checkExportDoc } = require('./portability');
+const { createRateLimiter, socketIp } = require('./rate-limit');
 
 const pkg = require('../package.json');
 
@@ -30,6 +31,42 @@ function createApp({ db, config, services, logger = console }) {
   const { runs, secrets, scheduler } = services;
   const auth = createAuth({ db, config });
   const nowIso = () => new Date().toISOString();
+  const rateWindowMs = config.rateLimitWindowSeconds * 1000;
+  const apiLimiter = createRateLimiter({ max: config.apiRateLimit, windowMs: rateWindowMs });
+  const hookLimiter = createRateLimiter({ max: config.hookRateLimit, windowMs: rateWindowMs });
+
+  // Security headers for the page and the API.
+  app.use((req, res, next) => {
+    res.setHeader('Content-Security-Policy', "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'");
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Referrer-Policy', 'no-referrer');
+    res.setHeader('X-Frame-Options', 'DENY');
+    next();
+  });
+
+  // Same-origin only for the API. Public webhooks stay callable from other origins.
+  app.use((req, res, next) => {
+    if (!req.path.startsWith('/api/') || req.path.startsWith('/api/hooks/')) return next();
+    const origin = req.get('origin');
+    if (!origin) return next();
+    let host = '';
+    try { host = new URL(origin).host; } catch { /* not a URL */ }
+    const own = String(req.get('x-forwarded-host') || req.get('host') || '').split(',')[0].trim();
+    if (!host || host !== own) return res.status(403).json({ error: 'Cross-origin request blocked' });
+    next();
+  });
+
+  // Rate limits per client IP: one bucket for the API and one for webhook calls.
+  app.use((req, res, next) => {
+    if (req.path === '/api/health') return next();
+    let verdict = null;
+    if (req.path.startsWith('/api/hooks/')) verdict = hookLimiter.take(socketIp(req));
+    else if (req.path.startsWith('/api/')) verdict = apiLimiter.take(socketIp(req));
+    if (!verdict) return next();
+    if (verdict.ok) return next();
+    res.setHeader('Retry-After', String(verdict.retryAfterSeconds));
+    return res.status(429).json({ error: 'Too many requests. Try again later.' });
+  });
 
   app.use((req, res, next) => { auth.identify(req); next(); });
 

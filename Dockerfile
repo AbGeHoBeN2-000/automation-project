@@ -17,7 +17,8 @@ COPY README.md CONTRIBUTING.md SECURITY.md ROADMAP.md ./
 # Data (SQLite database and the generated master key) lives in /data.
 RUN mkdir -p /data && chown -R node:node /data /app
 USER node
-ENV PORT=3001 DATA_DIR=/data
+# The app binds to 127.0.0.1 by default; inside the container it must listen on all interfaces.
+ENV PORT=3001 DATA_DIR=/data HOST=0.0.0.0
 VOLUME ["/data"]
 EXPOSE 3001
 

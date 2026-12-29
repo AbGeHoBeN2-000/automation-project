@@ -6,6 +6,8 @@ services:
     environment:
       PORT: 3001
       DATA_DIR: /data
+      # Listen on all interfaces inside the container so the published port works.
+      HOST: 0.0.0.0
       # Copy this file to .env (or export in your shell) to change these.
       # MASTER_KEY: 32 bytes, e.g. the output of `openssl rand -hex 32`.
       #   If it is empty, a key file is made in the data volume on first start.
