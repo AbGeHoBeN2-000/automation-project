@@ -16,7 +16,7 @@ A self-hosted automation platform for developers. Make a workflow, pick a trigge
 - **Failure alerts**: webhook, Slack, Discord or Telegram, with a cooldown per workflow.
 - **Dry-run, step test and replay**: test a whole workflow or one step with mock data, and replay a failed run from the failed step.
 - **Import, export, versions**: flows as JSON or YAML (with `schemaVersion`), a saved version on every change, and restore.
-- **Accounts and roles** (optional): `AUTH_REQUIRED=1` turns on email/password login, roles `admin`, `editor`, `viewer`, per-user workflows and secrets, and API keys for scripts.
+- **Accounts and roles** (optional): `AUTH_REQUIRED=1` turns on email/password login, roles `admin`, `editor`, `viewer`, per-user workflows and secrets, and API keys for scripts. Wrong logins are rate limited.
 - **SSRF guard**: HTTP steps and alert channels cannot reach loopback, private, link-local or cloud metadata addresses unless you allow it.
 - **CLI**: `automate list | run | runs | import | export | replay | versions | restore | secrets | whoami`.
 - **Docker, Compose, GitHub Actions CI, ESLint, examples, contributor docs.**
@@ -165,6 +165,7 @@ With `AUTH_REQUIRED=1`:
 - Roles: `admin` sees every workflow, manages users and the job queue; `editor` manages their own workflows and secrets; `viewer` can only read and run nothing that changes data.
 - Workflows and secrets belong to one user. Other users get 404.
 - Login uses an HttpOnly, SameSite=Lax cookie; cookie requests that change data from another origin are blocked.
+- Repeated wrong passwords for one email from one IP are blocked after `LOGIN_MAX_ATTEMPTS` fails (default 5) in `LOGIN_WINDOW_SECONDS` (default 900). The reply is 429 with a `Retry-After` header, even for the right password. A correct login clears the count. Counters live in memory and reset on restart.
 - `POST /api/auth/keys` (or the CLI) makes an API key like `ap_...`. Only its hash is stored; the full key is shown once. Send it as `Authorization: Bearer ap_...`.
 - The admin adds users with `POST /api/users` (or the CLI/curl) — there is no user page in the UI yet.
 
@@ -212,6 +213,8 @@ automate secrets set API_KEY my-value
 | `MAX_PAYLOAD_BYTES` | `262144` | Largest trigger payload. |
 | `HTTP_TIMEOUT_MS` | `15000` | Default step timeout. |
 | `SESSION_DAYS` | `7` | Login cookie life. |
+| `LOGIN_MAX_ATTEMPTS` | `5` | Wrong passwords per IP and email before login is blocked. |
+| `LOGIN_WINDOW_SECONDS` | `900` | Time window for the wrong-password count. |
 
 ## Data, backup and the old db.json
 
@@ -256,7 +259,7 @@ npm test
 ```
 
 - `tests/full.test.mjs`: 63 API and runner checks (validation, templates, webhooks, schedules, history caps, restart, crash recovery). It starts its own server on port 4200 with a temporary data folder and a local echo server — no internet needed.
-- `tests/advanced.test.mjs`: 45 checks for secrets, webhook auth, step types, retries, timeouts, idempotency, dry-run, replay, import/export, versions, alerts, queue retry, chain depth, SSRF blocking, accounts and roles, API keys, CLI, and the old `db.json` import. Ports 4310–4314 must be free.
+- `tests/advanced.test.mjs`: 47 checks for secrets, webhook auth, step types, retries, timeouts, idempotency, dry-run, replay, import/export, versions, alerts, queue retry, chain depth, SSRF blocking, accounts and roles, login rate limit, API keys, CLI, and the old `db.json` import. Ports 4310–4314 must be free.
 - `npm test` runs both files with `node --test`. The tests use only local HTTP servers and temporary folders.
 
 ## Security notes and limits
@@ -265,7 +268,7 @@ npm test
 - `ALLOW_PRIVATE_NETWORKS=1` turns the SSRF guard off. Only do that when every editor is trusted.
 - The SSRF guard checks the URL and every DNS answer before each request and redirect. A DNS name that changes its answer between the check and the connection (DNS rebinding) is a remaining risk; run untrusted workflows on a host without access to sensitive internal services.
 - The `code` step runs in a worker thread with a memory cap in a `vm` context without `require` or `process`, but a `vm` context is not a hard security boundary against a determined attacker. Give editor accounts only to people you trust with code execution on the server.
-- There are no request rate limits yet. Put a proxy limit in front if the server is public.
+- Only login is rate limited (per IP and email). API and webhook requests have no rate limit yet; put a proxy limit in front if the server is public.
 - The queue runs inside the server process. One server instance per database file is the supported setup (for more, move the queue to Redis/BullMQ).
 
 ## Design

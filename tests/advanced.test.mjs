@@ -31,10 +31,12 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const MAIN_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'automation-adv-main-'));
 const SSRF_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'automation-adv-ssrf-'));
 const AUTH_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'automation-adv-auth-'));
+const AUTH_LIMIT_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'automation-adv-limit-'));
 const MAIN_DB = path.join(MAIN_DIR, 'app.db');
 const MAIN = 'http://127.0.0.1:4310';
 const SSRF = 'http://127.0.0.1:4312';
 const AUTH = 'http://127.0.0.1:4311';
+const LIMIT = 'http://127.0.0.1:4313';
 
 /* ---------- echo server ---------- */
 const echoLog = [];
@@ -115,6 +117,7 @@ async function rawFetch(base, method, p, { body, headers = {} } = {}) {
 const req = (method, p, body, headers) => rawFetch(MAIN, method, p, { body, headers });
 const sreq = (method, p, body, headers) => rawFetch(SSRF, method, p, { body, headers });
 const areq = (method, p, body, headers) => rawFetch(AUTH, method, p, { body, headers });
+const lreq = (method, p, body, headers) => rawFetch(LIMIT, method, p, { body, headers });
 const mkWf = (over = {}) => ({ name: 'Adv wf', triggerType: 'manual', steps: [{ type: 'log', name: 'L', message: 'hi' }], ...over });
 const delWf = (id) => req('DELETE', `/api/workflows/${id}`);
 const runWf = (id, payload) => req('POST', `/api/workflows/${id}/run`, payload);
@@ -132,6 +135,9 @@ try {
   await startApp(4310, MAIN_DIR, { ALLOW_PRIVATE_NETWORKS: '1' });
   await startApp(4312, SSRF_DIR, { ALLOW_PRIVATE_NETWORKS: '0' });
   await startApp(4311, AUTH_DIR, { ALLOW_PRIVATE_NETWORKS: '1', AUTH_REQUIRED: '1' });
+  await startApp(4313, AUTH_LIMIT_DIR, {
+    ALLOW_PRIVATE_NETWORKS: '1', AUTH_REQUIRED: '1', LOGIN_MAX_ATTEMPTS: '2', LOGIN_WINDOW_SECONDS: '1',
+  });
 
   /* ====================== secrets ====================== */
 
@@ -914,6 +920,37 @@ try {
     assert.equal((await areq('GET', '/api/auth/me', undefined, { Cookie: 'sid=not-a-real-token' })).status, 401);
   });
 
+  await test('repeated wrong passwords are rate limited per IP and email', async () => {
+    for (let i = 0; i < 5; i++) {
+      const r = await areq('POST', '/api/auth/login', { email: 'dan@example.com', password: 'wrong-password' });
+      assert.equal(r.status, 401, `wrong attempt ${i + 1} gets 401`);
+    }
+    const blocked = await areq('POST', '/api/auth/login', { email: 'dan@example.com', password: 'dan-password-1' });
+    assert.equal(blocked.status, 429, 'the next try is blocked, even with the right password');
+    assert.match(blocked.json.error, /Too many login attempts/);
+    assert.ok(Number(blocked.headers.get('retry-after')) > 0, 'Retry-After is set');
+    assert.equal((await areq('POST', '/api/auth/login', { email: 'alice@example.com', password: 'alice-password-1' })).status, 200, 'another email is not blocked');
+    // A correct login clears the count for that email.
+    assert.equal((await areq('POST', '/api/users', { email: 'erin@example.com', password: 'erin-password-1', role: 'editor' }, { Cookie: adminCookie })).status, 201);
+    for (let i = 0; i < 4; i++) {
+      assert.equal((await areq('POST', '/api/auth/login', { email: 'erin@example.com', password: 'wrong-password' })).status, 401);
+    }
+    assert.equal((await areq('POST', '/api/auth/login', { email: 'erin@example.com', password: 'erin-password-1' })).status, 200, 'a correct login before the limit is reached succeeds');
+    for (let i = 0; i < 4; i++) {
+      assert.equal((await areq('POST', '/api/auth/login', { email: 'erin@example.com', password: 'wrong-password' })).status, 401, 'the count started again after the correct login');
+    }
+    // A separate server with a 2-try limit and a 1-second window shows the block lifts.
+    assert.equal((await lreq('POST', '/api/auth/setup', { email: 'limit@example.com', password: 'limit-password-1' })).status, 201);
+    for (let i = 0; i < 2; i++) {
+      assert.equal((await lreq('POST', '/api/auth/login', { email: 'limit@example.com', password: 'wrong-password' })).status, 401);
+    }
+    assert.equal((await lreq('POST', '/api/auth/login', { email: 'limit@example.com', password: 'limit-password-1' })).status, 429);
+    assert.equal((await lreq('POST', '/api/auth/login', { email: 'other@example.com', password: 'wrong-password' })).status, 401, 'another email is not blocked');
+    await sleep(1100);
+    const after = await lreq('POST', '/api/auth/login', { email: 'limit@example.com', password: 'limit-password-1' });
+    assert.equal(after.status, 200, 'login works again after the window');
+  });
+
   let aliceWf = null;
   let adminWf = null;
   await test('users see only their own workflows, and viewers can only read', async () => {
@@ -1100,7 +1137,7 @@ try {
 } finally {
   for (const child of apps) await stopApp(child);
   echo.close();
-  for (const dir of [MAIN_DIR, SSRF_DIR, AUTH_DIR]) fs.rmSync(dir, { recursive: true, force: true });
+  for (const dir of [MAIN_DIR, SSRF_DIR, AUTH_DIR, AUTH_LIMIT_DIR]) fs.rmSync(dir, { recursive: true, force: true });
 }
 
 console.log(results.join('\n'));

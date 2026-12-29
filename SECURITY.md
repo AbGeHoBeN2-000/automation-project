@@ -9,6 +9,7 @@ Please do not open a public issue for a security problem. Use the repository's p
 - **Secrets at rest**: AES-256-GCM with a random IV and AAD. The key is `MASTER_KEY` or `data/master.key` (mode 0600). Values never go back through the API, are masked as `***` in run output, errors and alert texts, and are not written into exports.
 - **Passwords**: scrypt (N=16384, r=8, p=1) with a random salt; compare is constant-time.
 - **Sessions**: random 32-byte token, only its SHA-256 hash is stored, HttpOnly + SameSite=Lax cookie, `Secure` when the request came over HTTPS. Logout and user deletion remove sessions.
+- **Login rate limit**: wrong passwords are counted in memory per IP and email. After `LOGIN_MAX_ATTEMPTS` (default 5) fails in `LOGIN_WINDOW_SECONDS` (default 900), login returns 429 with `Retry-After`, even for the right password. A correct login clears the count.
 - **API keys**: random `ap_...` token, only the hash is stored, shown once, can be revoked. A deleted user's keys stop working.
 - **CSRF**: cookie-authenticated requests that change data are blocked when the `Origin` header names another host.
 - **Webhook auth**: constant-time compares; HMAC-SHA256 over the raw body; optional timestamp tolerance; missing secret means 409, never open.
@@ -21,13 +22,13 @@ Please do not open a public issue for a security problem. Use the repository's p
 
 - **The code step is not a hard sandbox.** A `vm` context inside a worker is strong against mistakes and casual scripts, not against a determined attacker. Give editor accounts only to people you trust with running code on the host. If you need untrusted code, run the whole server in a locked-down container on a separate host or network.
 - **DNS rebinding**: the guard checks the address before connecting, but a hostile DNS name could return a different address between the check and the connect. Do not give untrusted workflow authors a path to sensitive internal services.
-- **No login rate limit**; put a reverse proxy rate limit in front of a public server.
+- **Distributed attacks and restarts**: the login counters are in memory per server, so a restart clears them, and many IPs can try different accounts in parallel. Put a reverse proxy rate limit in front of a public server.
 - **Local mode** (`AUTH_REQUIRED=0`) has no login. It is for your own machine. Set `HOST=127.0.0.1` if you keep it local but the machine is shared.
 - **Secrets in URLs**: a secret inside an alert URL or HTTP URL is sent to that host (that is the point), and may show up in that service's logs. Prefer headers when the service supports them.
 
 ## Hardening checklist for a public deployment
 
-1. `AUTH_REQUIRED=1` and a strong admin password.
+1. `AUTH_REQUIRED=1`, a strong admin password, and a reverse proxy rate limit in front.
 2. A fixed `MASTER_KEY` kept outside the data volume backup if you like, or a protected `master.key`.
 3. HTTPS in front (Caddy, Nginx, a tunnel) and `PUBLIC_BASE_URL=https://...`.
 4. Leave `ALLOW_PRIVATE_NETWORKS` unset unless you control every editor account.

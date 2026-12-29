@@ -40,6 +40,8 @@ function loadConfig(env = process.env) {
     maxPayloadBytes: intEnv(env, 'MAX_PAYLOAD_BYTES', 262144, 1024, 10 * 1024 * 1024),
     httpTimeoutMs: intEnv(env, 'HTTP_TIMEOUT_MS', 15000, 50, 60000),
     sessionDays: intEnv(env, 'SESSION_DAYS', 7, 1, 90),
+    loginMaxAttempts: intEnv(env, 'LOGIN_MAX_ATTEMPTS', 5, 1, 100),
+    loginWindowSeconds: intEnv(env, 'LOGIN_WINDOW_SECONDS', 900, 1, 86400),
   };
 }
 

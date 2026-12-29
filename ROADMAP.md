@@ -24,7 +24,7 @@ This is a wish list, not a promise. Pick something, open an issue first so we ca
 - **More triggers**: GitHub/GitLab webhook presets (signature header + event filter), incoming email (IMAP), file watcher, "on failure of workflow X".
 - **Wait for a child workflow** in the `workflow` step, with a timeout.
 - **Step inputs**: structured JSON bodies and header tables in the editor instead of text fields.
-- **Rate limits** on the API, webhook hooks and login attempts.
+- **Rate limits** on the API and webhook hooks (login attempts are already limited).
 - **Audit log** of who changed what (login, workflow save, secret change, job retry).
 - **Run retention policies** per workflow and a vacuum/backup helper script.
 

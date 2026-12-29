@@ -8,6 +8,7 @@
 const crypto = require('node:crypto');
 const { hashPassword, verifyPassword, sha256hex, newToken } = require('./crypto');
 const { userFromRow } = require('./db');
+const { createLoginLimiter } = require('./login-limit');
 
 const LOCAL_USER = { id: 'local', email: 'local@localhost', name: 'Local user', role: 'admin' };
 const ROLES = ['admin', 'editor', 'viewer'];
@@ -34,6 +35,10 @@ function publicUser(u) {
 
 function createAuth({ db, config }) {
   const userCount = () => db.get('SELECT COUNT(*) AS n FROM users').n;
+  const loginLimiter = createLoginLimiter({
+    maxAttempts: config.loginMaxAttempts,
+    windowMs: config.loginWindowSeconds * 1000,
+  });
 
   function identify(req) {
     delete req.user;
@@ -133,8 +138,18 @@ function createAuth({ db, config }) {
       const body = req.body && typeof req.body === 'object' ? req.body : {};
       const email = String(body.email || '').trim().toLowerCase();
       const password = String(body.password || '');
+      const limitKey = `${req.ip || 'unknown'}|${email}`;
+      const waitSec = loginLimiter.retryAfterSeconds(limitKey);
+      if (waitSec > 0) {
+        res.setHeader('Retry-After', String(waitSec));
+        return res.status(429).json({ error: `Too many login attempts. Try again in ${waitSec} seconds.` });
+      }
       const row = db.get('SELECT * FROM users WHERE email = ?', email);
-      if (!row || !verifyPassword(password, row.password_hash)) return res.status(401).json({ error: 'Email or password is not correct' });
+      if (!row || !verifyPassword(password, row.password_hash)) {
+        loginLimiter.recordFailure(limitKey);
+        return res.status(401).json({ error: 'Email or password is not correct' });
+      }
+      loginLimiter.reset(limitKey);
       startSession(req, res, row);
       res.json({ user: publicUser(row) });
     });
