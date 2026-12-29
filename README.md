@@ -4,7 +4,7 @@
 
 A Windows desktop automation app for developers. Make a workflow, pick a trigger (webhook, schedule or manual), add steps, and watch each run. It keeps secrets encrypted, checks webhook signatures, retries failed HTTP calls, runs jobs through a queue, sends failure alerts, and has a CLI. Data lives in one SQLite file.
 
-## What is in version 0.2
+## What is in version 0.0.1
 
 - **Secrets vault**: encrypted values (`AES-256-GCM`) with `{{secrets.NAME}}` in URLs, headers, bodies, code and alert URLs. Values are masked as `***` in run output.
 - **Webhook security**: HMAC-SHA256 signatures (GitHub style, optional timestamp), bearer tokens, or a custom header. The secret comes from the vault.

@@ -2,7 +2,7 @@
 
 This is a wish list, not a promise. Pick something, open an issue first so we can agree on the shape, then send a pull request. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
-## Done (version 0.2)
+## Done (version 0.0.1)
 
 - Secrets vault with AES-256-GCM, `{{secrets.NAME}}` and masking in outputs.
 - Webhook auth: HMAC-SHA256 (with optional timestamp), bearer token, custom header.

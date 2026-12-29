@@ -1,6 +1,6 @@
 {
   "name": "automation-project",
-  "version": "0.2.0",
+  "version": "0.0.1",
   "private": true,
   "description": "Windows desktop workflow automation for developers: webhooks, schedules and manual runs, with secrets vault, retries, a job queue, alerts, import/export and a CLI.",
   "main": "electron/main.js",
