@@ -1,8 +1,18 @@
 # automation-project
 
+**Version 0.0.1**
+
 > hello world i’m building an automation platform for dev that need a little automation in their life. it’s going to be versatile so it fits a lot use cases. for now it’s just automation-project. it will be free and open source forever. i’m also searching for people who want to commit to this project.
 
 A Windows desktop automation app for developers. Make a workflow, pick a trigger (webhook, schedule or manual), add steps, and watch each run. It keeps secrets encrypted, checks webhook signatures, retries failed HTTP calls, runs jobs through a queue, sends failure alerts, and has a CLI. Data lives in one SQLite file.
+
+## Download
+
+Get the Windows app from the [Version 0.0.1 release](https://github.com/AbGeHoBeN2-000/automation-project/releases/tag/v0.0.1):
+
+1. Download [`automation-project-desktop-win64.zip`](https://github.com/AbGeHoBeN2-000/automation-project/releases/download/v0.0.1/automation-project-desktop-win64.zip).
+2. Unzip the file.
+3. Open `automation-project.exe`.
 
 ## What is in version 0.0.1
 
@@ -31,7 +41,7 @@ A Windows desktop automation app for developers. Make a workflow, pick a trigger
 
 ### Run the desktop app (Windows)
 
-1. Download `automation-project-desktop-win64.zip` and unzip it.
+1. Download [`automation-project-desktop-win64.zip`](https://github.com/AbGeHoBeN2-000/automation-project/releases/download/v0.0.1/automation-project-desktop-win64.zip) from the [release page](https://github.com/AbGeHoBeN2-000/automation-project/releases/tag/v0.0.1) and unzip it.
 2. Open the folder and double-click `automation-project.exe`.
 3. The app window opens. Data is saved in `%APPDATA%\automation-project`.
 
