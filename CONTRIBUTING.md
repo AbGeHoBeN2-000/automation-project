@@ -1,6 +1,6 @@
 # Contributing to automation-project
 
-Thanks for helping! This project is meant to stay small, readable and easy to self-host. Bug reports, docs fixes, tests, examples and focused pull requests are all welcome.
+Thanks for helping! This project is meant to stay small, readable and easy to run. Bug reports, docs fixes, tests, examples and focused pull requests are all welcome.
 
 ## Set up
 
@@ -10,13 +10,15 @@ You need Node.js 22.13 or newer (24 LTS is best) and Git.
 git clone https://github.com/AbGeHoBeN2-000/automation-project.git
 cd automation-project
 npm install
-npm start          # http://localhost:3001
+npm run desktop    # opens the desktop window
 ```
+
+`npm run build:desktop` builds the Windows zip (`automation-project-desktop-win64.zip`). `npm start` starts only the local backend on http://127.0.0.1:3001 for API work, the CLI and tests.
 
 For local work without accounts, keep `AUTH_REQUIRED` unset. To try accounts:
 
 ```bash
-AUTH_REQUIRED=1 npm start
+AUTH_REQUIRED=1 npm run desktop
 ```
 
 ## Checks before you open a pull request
@@ -26,7 +28,7 @@ npm run lint
 npm test
 ```
 
-- Both must pass. CI runs them on Node 22 and 24 and also builds the Docker image.
+- Both must pass. CI runs them on Node 22 and 24 and runs `npm audit --audit-level=high`.
 - Tests must not need the internet: use a local HTTP server like the echo server in `tests/full.test.mjs`.
 - Tests use temporary data folders and must leave `data/` alone.
 - Never commit `data/`, `node_modules/`, `.env`, API keys or secrets.
@@ -35,7 +37,10 @@ npm test
 
 | Path | What lives there |
 | --- | --- |
-| `server.js` | Entry point: config, database, services, HTTP server, shutdown. |
+| `electron/main.js` | Desktop window: starts the embedded backend and loads the UI in a sandboxed window. |
+| `src/embedded.js` | Starts the backend in one process on `127.0.0.1` with a free port for the desktop app. |
+| `scripts/build-desktop.mjs` | Builds the Windows app folder and zip with the `.exe`. |
+| `server.js` | Headless entry point for the API, CLI and tests: config, database, services, HTTP server, shutdown. |
 | `src/app.js` | Express routes, access checks, body parsing, error handling. |
 | `src/config.js` | Environment variables with defaults and limits. |
 | `src/db.js` | SQLite schema, row mappers, the one-time `db.json` import. |
@@ -49,10 +54,11 @@ npm test
 | `src/secrets.js`, `src/crypto.js` | Encrypted secret store, password hashing, masking. |
 | `src/webhook-auth.js` | Bearer, header and HMAC checks for hooks. |
 | `src/auth.js` | Users, sessions, API keys, roles. |
+| `src/login-limit.js`, `src/rate-limit.js` | Login, API and webhook rate limits. |
 | `src/alerts.js` | Failure alerts for webhook, Slack, Discord and Telegram. |
 | `src/portability.js` | Export/import documents as JSON or YAML. |
 | `src/cli.js` | The `automate` command. |
-| `public/index.html` | The single page app (HTML, CSS and JS in one file). |
+| `public/index.html` | The UI page shown in the desktop window (HTML, CSS and JS in one file). |
 | `tests/` | Backend tests (`*.test.mjs`). |
 | `examples/` | Importable example workflows. |
 

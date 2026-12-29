@@ -7,7 +7,7 @@ A short summary and the reason for the change. Link the issue if one exists.
 - [ ] `npm run lint` passes
 - [ ] `npm test` passes
 - [ ] New or changed behavior has tests (or a note why a test is not practical)
-- [ ] I tried the change by hand (describe how, or write "not checked in the browser")
+- [ ] I tried the change by hand (describe how, or write "not checked in the app")
 
 ## Checklist
 

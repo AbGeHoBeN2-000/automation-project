@@ -6,11 +6,13 @@ import os from 'node:os';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { spawn, spawnSync } from 'node:child_process';
+import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { DatabaseSync } from 'node:sqlite';
 import assert from 'node:assert/strict';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const require = createRequire(import.meta.url);
 let passed = 0;
 const failures = [];
 const results = [];
@@ -164,6 +166,26 @@ try {
   });
 
   /* ====================== secrets ====================== */
+
+  await test('embedded desktop backend listens only on 127.0.0.1 and stops cleanly', async () => {
+    const { startEmbedded } = require('../src/embedded.js');
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'automation-adv-desktop-'));
+    const backend = await startEmbedded({ dataDir: dir, env: { WORKER_POLL_MS: '50' } });
+    try {
+      assert.match(backend.url, /^http:\/\/127\.0\.0\.1:\d+$/);
+      assert.equal(backend.config.host, '127.0.0.1');
+      const health = await fetch(backend.url + '/api/health');
+      assert.equal(health.status, 200);
+      assert.equal((await health.json()).ok, true);
+      const page = await fetch(backend.url + '/');
+      assert.equal(page.status, 200);
+      assert.match(await page.text(), /automation-project/);
+      assert.equal((await fetch(backend.url + '/api/workflows')).status, 200);
+    } finally {
+      await backend.stop();
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  });
 
   await test('secrets are stored encrypted, never returned, and can be updated', async () => {
     const r = await req('PUT', '/api/secrets/API_TOKEN', { value: 'super-secret-value-42' });

@@ -18,13 +18,14 @@ Please do not open a public issue for a security problem. Use the repository's p
 - **Limits**: payload size, response size, stored output size, step counts, nesting depth, loop iterations, run history and version history are all capped. Import, export and saves reject unknown shapes and header keys that could pollute prototypes (`__proto__`, `constructor`, `prototype`).
 - **Rate limits**: login, API and webhook calls are limited in memory per client IP (`LOGIN_MAX_ATTEMPTS`, `LOGIN_MAX_IP_ATTEMPTS`, `API_RATE_LIMIT`, `HOOK_RATE_LIMIT`). A blocked call returns 429 with `Retry-After`. Login uses the TCP address, not `X-Forwarded-For`; API and webhook limits use the TCP address too. `/api/health` is not limited.
 - **Headers and origin**: responses send a Content-Security-Policy, `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer` and `X-Frame-Options: DENY`. No CORS allow header is sent, and browser requests to `/api/*` with a foreign `Origin` get 403. Public webhook paths stay callable from other origins.
-- **Binding**: the server listens on `127.0.0.1` by default. Docker and Compose set `HOST=0.0.0.0` inside the container and turn accounts on.
+- **Binding**: the desktop app starts its local backend on `127.0.0.1` on a free port, so other machines cannot reach it. A direct server start (`npm start`) also defaults to `127.0.0.1`; set `HOST=0.0.0.0` only when needed, with `AUTH_REQUIRED=1` and TLS in front.
+- **Desktop window**: Electron runs with Node integration off, context isolation on and sandbox on. New windows and navigation to other addresses are blocked, and permission requests are denied. The window only loads the local backend on `127.0.0.1`.
 - **Data files**: the data folder is owner-only (0700). `app.db` and `master.key` are owner-only (0600), and the server sets its file creation mask to 0077 so WAL files are private too.
 - **Headers**: Express `x-powered-by` is off; responses are JSON; unknown API paths return JSON 404.
 
 ## What is not protected
 
-- **The code step is not a hard sandbox.** A `vm` context inside a worker is strong against mistakes and casual scripts, not against a determined attacker. Give editor accounts only to people you trust with running code on the host. If you need untrusted code, run the whole server in a locked-down container on a separate host or network.
+- **The code step is not a hard sandbox.** A `vm` context inside a worker is strong against mistakes and casual scripts, not against a determined attacker. Give editor accounts only to people you trust with running code on the host. If you need untrusted code, run the app on a separate locked-down machine or account.
 - **DNS rebinding**: the guard checks the address before connecting, but a hostile DNS name could return a different address between the check and the connect. Do not give untrusted workflow authors a path to sensitive internal services.
 - **Distributed attacks, proxies and restarts**: the rate-limit counters are in memory per server, so a restart clears them, and many IPs can send traffic in parallel. Behind a reverse proxy, all clients share the proxy's address for the per-IP counts. Put a reverse proxy rate limit in front of a public server.
 - **Local mode** (`AUTH_REQUIRED=0`) has no login. It is for your own machine. The default bind address is `127.0.0.1`; do not set `HOST=0.0.0.0` without `AUTH_REQUIRED=1`.
@@ -36,6 +37,6 @@ Please do not open a public issue for a security problem. Use the repository's p
 2. A fixed `MASTER_KEY` kept outside the data volume backup if you like, or a protected `master.key`.
 3. HTTPS in front (Caddy, Nginx, a tunnel) and `PUBLIC_BASE_URL=https://...`.
 4. Leave `ALLOW_PRIVATE_NETWORKS` unset unless you control every editor account.
-5. Run as a non-root user (the Docker image already runs as `node`).
-6. Back up `app.db` and the key; keep both private.
+5. Run as a normal user account (the desktop app does not need admin rights).
+6. Back up `app.db` and the key (in `%APPDATA%\automation-project` for the desktop app); keep both private.
 7. Update Node.js with security releases; watch `npm audit`.

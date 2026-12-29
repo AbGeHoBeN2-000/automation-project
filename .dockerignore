@@ -1,8 +1,0 @@
-node_modules
-data
-.git
-.github
-shots
-*.zip
-.env
-npm-debug.log*

@@ -2,7 +2,7 @@
 
 > hello world i’m building an automation platform for dev that need a little automation in their life. it’s going to be versatile so it fits a lot use cases. for now it’s just automation-project. it will be free and open source forever. i’m also searching for people who want to commit to this project.
 
-A self-hosted automation platform for developers. Make a workflow, pick a trigger (webhook, schedule or manual), add steps, and watch each run. It keeps secrets encrypted, checks webhook signatures, retries failed HTTP calls, runs jobs through a queue, sends failure alerts, and has a CLI. Data lives in one SQLite file.
+A Windows desktop automation app for developers. Make a workflow, pick a trigger (webhook, schedule or manual), add steps, and watch each run. It keeps secrets encrypted, checks webhook signatures, retries failed HTTP calls, runs jobs through a queue, sends failure alerts, and has a CLI. Data lives in one SQLite file.
 
 ## What is in version 0.2
 
@@ -18,37 +18,33 @@ A self-hosted automation platform for developers. Make a workflow, pick a trigge
 - **Import, export, versions**: flows as JSON or YAML (with `schemaVersion`), a saved version on every change, and restore.
 - **Accounts and roles** (optional): `AUTH_REQUIRED=1` turns on email/password login, roles `admin`, `editor`, `viewer`, per-user workflows and secrets, and API keys for scripts. Wrong logins are rate limited per email and per IP.
 - **SSRF guard**: HTTP steps and alert channels cannot reach loopback, private, link-local or cloud metadata addresses unless you allow it.
-- **Safer defaults**: listens on `127.0.0.1` unless `HOST` is set, sends CSP and other security headers, blocks cross-origin API calls, rate limits API and webhook calls per IP, and keeps data files owner-only.
+- **Safer defaults**: the desktop backend listens only on `127.0.0.1` on a free port, sends CSP and other security headers, blocks cross-origin API calls, rate limits API and webhook calls per IP, and keeps data files owner-only.
 - **CLI**: `automate list | run | runs | import | export | replay | versions | restore | secrets | whoami`.
-- **Docker, Compose, GitHub Actions CI, ESLint, examples, contributor docs.**
+- **Windows desktop app**: an Electron window with the full UI, packaged as a zip with `automation-project.exe`; GitHub Actions CI, ESLint, examples, contributor docs.
 
 ## What you need
 
-- Node.js **22.13 or newer** (Node 24 LTS is best). It uses the built-in `node:sqlite` module, so there is no native database package to compile.
-- Optional: Docker.
+- For the app: Windows 10 or 11 (64-bit). Nothing else to install.
+- For source work: Node.js **22.13 or newer** (Node 24 LTS is best) and Git. It uses the built-in `node:sqlite` module, so there is no native database package to compile.
 
 ## Quick start
 
-### With Node
+### Run the desktop app (Windows)
+
+1. Download `automation-project-desktop-win64.zip` and unzip it.
+2. Open the folder and double-click `automation-project.exe`.
+3. The app window opens. Data is saved in `%APPDATA%\automation-project`.
+
+The app is not code-signed yet, so Windows SmartScreen may ask you to confirm. It starts its own local backend on `127.0.0.1` on a free port; other machines cannot reach it.
+
+### Run from source
 
 ```bash
 npm install
-npm start
+npm run desktop
 ```
 
-Open http://localhost:3001.
-
-To use another port: `PORT=8080 npm start` (PowerShell: `$env:PORT=8080; npm start`).
-
-The server listens on `127.0.0.1` only by default. To let other machines connect, set `HOST=0.0.0.0` and turn on `AUTH_REQUIRED=1` first.
-
-### With Docker
-
-```bash
-docker compose up --build
-```
-
-Then open http://localhost:3001. Compose turns accounts on (`AUTH_REQUIRED=1`) because the port is reachable from other machines; the first visit asks you to make the admin account. Data is stored in the `app-data` volume. Copy `docker-compose.yml` settings into a `.env` file to change `MASTER_KEY`, `AUTH_REQUIRED`, `ALLOW_PRIVATE_NETWORKS` or `PUBLIC_BASE_URL`.
+This opens the same desktop window. To build the Windows zip again, run `npm run build:desktop` (needs `zip` on the build machine). `npm start` starts only the local backend on http://127.0.0.1:3001 for API work, the CLI and tests.
 
 ## Try it in one minute
 
@@ -57,12 +53,12 @@ Then open http://localhost:3001. Compose turns accounts on (`AUTH_REQUIRED=1`) b
 3. Send a webhook with curl:
 
 ```bash
-curl -X POST http://localhost:3001/api/hooks/<workflow-id> \
+curl -X POST http://127.0.0.1:<port>/api/hooks/<workflow-id> \
   -H "Content-Type: application/json" \
   -d '{"hello":"world"}'
 ```
 
-Import one of the files in [`examples/`](examples/) from the **Import** button to see schedules, filters, loops, code steps and webhook signatures.
+Use the webhook link shown on the workflow card for `<workflow-id>` (the desktop app picks a free port). Import one of the files in [`examples/`](examples/) from the **Import** button to see schedules, filters, loops, code steps and webhook signatures.
 
 ## Triggers
 
@@ -129,7 +125,7 @@ Sign a test call:
 ```bash
 BODY='{"hello":"world"}'
 SIG=$(printf '%s' "$BODY" | openssl dgst -sha256 -hmac "$HOOK_SECRET" | sed 's/^.* //')
-curl -X POST http://localhost:3001/api/hooks/<id> -H 'Content-Type: application/json' \
+curl -X POST http://127.0.0.1:<port>/api/hooks/<id> -H 'Content-Type: application/json' \
   -H "X-Hub-Signature-256: sha256=$SIG" -d "$BODY"
 ```
 
@@ -160,7 +156,7 @@ Email is not built in. Use a `webhook` channel to an email relay if you need mai
 
 ## Accounts and roles
 
-By default (`AUTH_REQUIRED=0`) the server has one local admin and no login. Use that on your own machine.
+By default (`AUTH_REQUIRED=0`) the desktop app has one local admin and no login. Use that on your own machine. Set `AUTH_REQUIRED=1` before you start the app (or `npm run desktop`) to turn accounts on:
 
 With `AUTH_REQUIRED=1`:
 
@@ -202,9 +198,9 @@ automate secrets set API_KEY my-value
 
 | Variable | Default | Use |
 | --- | --- | --- |
-| `PORT` | `3001` | HTTP port. |
-| `HOST` | `127.0.0.1` | Listen address. Set `0.0.0.0` only when other machines must connect (with `AUTH_REQUIRED=1`). Docker sets `0.0.0.0` inside the container. |
-| `DATA_DIR` | `./data` | Folder for `app.db`, `master.key` and the WAL files. |
+| `PORT` | free port (desktop) / `3001` (server) | HTTP port of the local backend. |
+| `HOST` | `127.0.0.1` | Listen address. The desktop app always uses `127.0.0.1`. |
+| `DATA_DIR` | `%APPDATA%\automation-project` (desktop) / `./data` (server) | Folder for `app.db`, `master.key` and the WAL files. |
 | `MASTER_KEY` | (key file) | 32-byte key for secrets: 64 hex characters or base64. |
 | `AUTH_REQUIRED` | `0` | `1` turns on accounts, roles and API keys. |
 | `ALLOW_PRIVATE_NETWORKS` | `0` | `1` lets HTTP steps and alerts call loopback/private addresses. |
@@ -226,7 +222,7 @@ automate secrets set API_KEY my-value
 
 ## Data, backup and the old db.json
 
-- Everything is in `data/app.db` (SQLite, WAL mode). Stop the server or use `sqlite3 data/app.db ".backup backup.db"` to copy it. Do not lose `data/master.key` (or `MASTER_KEY`). The data folder is owner-only (0700), and `app.db` and `master.key` are owner-only (0600).
+- Everything is in `app.db` (SQLite, WAL mode), in `%APPDATA%\automation-project` for the desktop app or `data/` for `npm start`. Stop the app or use `sqlite3 app.db ".backup backup.db"` to copy it. Do not lose `master.key` (or `MASTER_KEY`). The data folder is owner-only (0700), and `app.db` and `master.key` are owner-only (0600).
 - Upgrading from version 0.1: if `data/db.json` exists and the database has no workflows yet, the server imports workflows and runs once and renames the file to `db.json.migrated`. A broken `db.json` is skipped with a warning; the server starts clean.
 - `data/`, `node_modules/`, `.env`, screenshots and zip files are ignored by Git.
 
@@ -267,13 +263,14 @@ npm test
 ```
 
 - `tests/full.test.mjs`: 64 API and runner checks (validation, templates, webhooks, schedules, history caps, restart, crash recovery). It starts its own server on port 4200 with a temporary data folder and a local echo server — no internet needed.
-- `tests/advanced.test.mjs`: 50 checks for secrets, webhook auth, step types, retries, timeouts, idempotency, dry-run, replay, import/export, versions, alerts, queue retry, chain depth, SSRF blocking, security headers, file permissions, accounts and roles, login rate limits, API and webhook rate limits, API keys, CLI, and the old `db.json` import. Ports 4310–4315 must be free.
+- `tests/advanced.test.mjs`: 51 checks for secrets, webhook auth, step types, retries, timeouts, idempotency, dry-run, replay, import/export, versions, alerts, queue retry, chain depth, SSRF blocking, security headers, file permissions, embedded desktop backend, accounts and roles, login rate limits, API and webhook rate limits, API keys, CLI, and the old `db.json` import. Ports 4310–4315 must be free.
 - `npm test` runs both files with `node --test`. The tests use only local HTTP servers and temporary folders.
 
 ## Security notes and limits
 
-- The server binds to `127.0.0.1` by default. Keep that unless other machines must connect; then set `HOST=0.0.0.0`, turn on `AUTH_REQUIRED=1`, and put TLS in front (reverse proxy or tunnel). Set `PUBLIC_BASE_URL` so webhook links are right. Docker and Compose set `HOST=0.0.0.0` and `AUTH_REQUIRED=1` for you.
-- Responses send a Content-Security-Policy, `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer` and `X-Frame-Options: DENY`. Browser calls to `/api/*` from another origin get 403; there is no CORS allow header. Webhooks stay callable from any origin because external services call them.
+- The desktop app starts its local backend on `127.0.0.1` on a free port, so other machines cannot reach it. The window blocks navigation to other addresses and new windows, has Node integration off, turns sandbox and context isolation on, and denies permission requests.
+- If you start the server directly (`npm start`), it binds to `127.0.0.1` by default. Keep that unless other machines must connect; then set `HOST=0.0.0.0`, turn on `AUTH_REQUIRED=1`, and put TLS in front (reverse proxy or tunnel). Set `PUBLIC_BASE_URL` so webhook links are right.
+- Responses send a Content-Security-Policy, `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer` and `X-Frame-Options: DENY`. Requests to `/api/*` from another origin get 403; there is no CORS allow header. Webhooks stay callable from any origin because external services call them.
 - `ALLOW_PRIVATE_NETWORKS=1` turns the SSRF guard off. Only do that when every editor is trusted.
 - The SSRF guard checks the URL and every DNS answer before each request and redirect. A DNS name that changes its answer between the check and the connection (DNS rebinding) is a remaining risk; run untrusted workflows on a host without access to sensitive internal services.
 - The `code` step runs in a worker thread with a memory cap in a `vm` context without `require` or `process`, but a `vm` context is not a hard security boundary against a determined attacker. Give editor accounts only to people you trust with code execution on the server.

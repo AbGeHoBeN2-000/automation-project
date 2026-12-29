@@ -16,7 +16,7 @@ This is a wish list, not a promise. Pick something, open an issue first so we ca
 - Accounts, roles (admin, editor, viewer), per-user workflows and secrets, API keys, CSRF origin check.
 - SSRF guard for HTTP steps and alerts.
 - Safer defaults: bind to `127.0.0.1`, CSP and security headers, same-origin API guard, API and webhook rate limits, owner-only data files.
-- CLI (`automate`), Dockerfile, docker-compose, GitHub Actions CI (lint, tests, audit), ESLint, tests, examples.
+- Windows desktop app (Electron) packaged as a zip with `automation-project.exe`, CLI (`automate`), GitHub Actions CI (lint, tests, audit), ESLint, tests, examples.
 
 ## Next (medium)
 
@@ -36,7 +36,7 @@ This is a wish list, not a promise. Pick something, open an issue first so we ca
 - **Team sharing**: teams or organizations between per-user and single-admin.
 - **Two-factor login and session management** page.
 - **Multiple instances** and leader election for schedules.
-- **Linux package / one-line installer** and a published Docker image on GHCR.
+- **Desktop builds for macOS and Linux**, a signed Windows `.exe`, and an installer.
 - **More tests**: Playwright browser tests for the page, fuzzing for validation and templates.
 
 ## Good first issues

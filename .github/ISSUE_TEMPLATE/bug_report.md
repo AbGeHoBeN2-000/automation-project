@@ -18,9 +18,9 @@ What should have happened instead.
 **Setup**
 - automation-project version (see `/api/health` or `package.json`):
 - Node.js version (`node -v`):
-- Run mode: `npm start` / Docker / other
+- Run mode: desktop app (`automation-project.exe`) / `npm run desktop` / `npm start` / other
 - `AUTH_REQUIRED`: on / off
-- Browser, if the page is the problem:
+- Windows version, if the app window is the problem:
 
 **Logs**
 Relevant server output, with secrets removed.

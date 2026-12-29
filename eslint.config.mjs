@@ -35,7 +35,7 @@ export default [
     },
   },
   {
-    files: ['tests/**/*.mjs', 'eslint.config.mjs'],
+    files: ['tests/**/*.mjs', 'scripts/**/*.mjs', 'eslint.config.mjs'],
     languageOptions: { sourceType: 'module' },
   },
 ];
