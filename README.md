@@ -2,7 +2,7 @@
 
 **Version 0.0.1**
 
-> hello world i’m building an automation platform for dev that need a little automation in their life. it’s going to be versatile so it fits a lot use cases. for now it’s just automation-project. it will be free and open source forever. i’m also searching for people who want to commit to this project.
+
 
 A Windows desktop automation app for developers. Make a workflow, pick a trigger (webhook, schedule or manual), add steps, and watch each run. It keeps secrets encrypted, checks webhook signatures, retries failed HTTP calls, runs jobs through a queue, sends failure alerts, and has a CLI. Data lives in one SQLite file.
 
